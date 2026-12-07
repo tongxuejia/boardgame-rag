@@ -89,9 +89,11 @@ class _Retrieval:
     best_score: float
 
 
-async def _retrieve(services: Services, question: str) -> _Retrieval:
+async def _retrieve(services: Services, question: str, game_id: str) -> _Retrieval:
     route_results = await asyncio.wait_for(
-        asyncio.to_thread(services.retriever.retrieve, question, services.settings.top_k),
+        asyncio.to_thread(
+            services.retriever.retrieve, question, services.settings.top_k, game_id=game_id
+        ),
         timeout=services.settings.retrieval_timeout_seconds,
     )
     chunks = fuse(route_results, services.settings.top_k)
@@ -99,16 +101,61 @@ async def _retrieve(services: Services, question: str) -> _Retrieval:
     return _Retrieval(chunks=chunks, best_score=best)
 
 
+def _game_required(resolution) -> dict:
+    empty = resolution.status == "empty"
+    return {
+        "message": "还没有上传任何规则资料，请先上传。" if empty else "请选择要查询的游戏。",
+        "candidates": [
+            {"game_id": game.game_id, "name": game.name}
+            for game in resolution.candidates
+        ],
+    }
+
+
 async def stream_answer(
-    services: Services, question: str, request_id: str
+    services: Services,
+    question: str,
+    request_id: str,
+    explicit_game_id: str | None = None,
 ) -> AsyncIterator[str]:
     request_id_ctx.set(request_id)
     settings = services.settings
     started = time.perf_counter()
     logger.info("query_start", extra={"event": "query_start"})
 
+    if explicit_game_id:
+        game = services.games.get(explicit_game_id)
+        if game is None:
+            yield _sse(
+                "error",
+                {"code": ErrorCode.GAME_NOT_FOUND.value, "message": "游戏不存在"},
+            )
+            yield _sse(
+                "done",
+                {
+                    "request_id": request_id,
+                    "elapsed_ms": int((time.perf_counter() - started) * 1000),
+                },
+            )
+            return
+    else:
+        resolution = services.games.resolve(question)
+        if resolution.status != "resolved" or resolution.game is None:
+            yield _sse("game_selection_required", _game_required(resolution))
+            yield _sse(
+                "done",
+                {
+                    "request_id": request_id,
+                    "elapsed_ms": int((time.perf_counter() - started) * 1000),
+                },
+            )
+            return
+        game = resolution.game
+
+    yield _sse("game", {"game_id": game.game_id, "name": game.name})
+
     try:
-        retrieval = await _retrieve(services, question)
+        retrieval = await _retrieve(services, question, game.game_id)
     except asyncio.TimeoutError:
         logger.error(
             "query_timeout",

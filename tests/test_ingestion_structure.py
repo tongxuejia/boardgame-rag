@@ -116,7 +116,7 @@ def test_document_indexer_writes_full_payload(tmp_path) -> None:
     from app.storage.qdrant_store import QdrantStore
     from tests.conftest import FakeEmbedder, make_settings
 
-    settings = make_settings(game_id="azul")
+    settings = make_settings()
     store = QdrantStore(tmp_path / "qdrant")
     store.ensure_collection(3)
     indexer = DocumentIndexer(settings, store, FakeEmbedder())
@@ -129,10 +129,11 @@ def test_document_indexer_writes_full_payload(tmp_path) -> None:
         page_end=2,
         image_refs=({"page": 1, "bbox": [0.1, 0.2, 0.9, 0.8], "region_type": "text"},),
     )
-    indexer.write([chunk], "b" * 64, "origins/sample.pdf")
+    indexer.write([chunk], "b" * 64, "origins/sample.pdf", "azul", "doc-1")
 
     hit = store.query([1.0, 0.0, 0.0], game_id="azul", limit=1)[0]
     assert hit.payload["game_id"] == "azul"
+    assert hit.payload["document_id"] == "doc-1"
     assert hit.payload["text"] == "正文"
     assert hit.payload["section_path"] == "遊戲設置"
     assert hit.payload["page_start"] == 1

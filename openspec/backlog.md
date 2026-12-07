@@ -58,11 +58,14 @@
 
 ---
 
+## 已完成
+
+- 多游戏隔离：由 change `multi-game-rule-support` 完成。移除固定 `GAME_ID`，新增游戏目录与别名、按名称/别名自动识别、单游戏过滤检索、资料累积与单份删除。
+
 ## 已声明但未实施的方向
 
 以下内容在 `boardgame-rule-rag` 的 proposal/follow-up 中明确不在本期范围，后续按独立 change 处理：
 
 - 多轮对话与对话记忆
-- 多游戏隔离（当前固定单 `game_id`）
 - 多版本规则书与版本选择
 - BM25 / 混合检索（当前仅 dense + 预留融合步骤）

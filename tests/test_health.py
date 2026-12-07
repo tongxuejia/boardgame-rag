@@ -12,4 +12,6 @@ def test_liveness_returns_200(client) -> None:
 def test_readiness_returns_200(client) -> None:
     response = client.get("/health/ready")
     assert response.status_code == 200
-    assert response.json()["status"] == "ok"
+    body = response.json()
+    assert body["status"] == "ok"
+    assert body["checks"]["games"] == 1

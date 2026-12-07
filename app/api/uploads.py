@@ -7,9 +7,11 @@ import logging
 import uuid
 from pathlib import Path
 
-from fastapi import APIRouter, File, Request, UploadFile
+from fastapi import APIRouter, File, Form, Request, UploadFile
 
 from app.errors import AppError, ErrorCode
+from app.games import Game, document_id_for
+from app.services import Services
 
 router = APIRouter(prefix="/api", tags=["上传与任务"])
 logger = logging.getLogger("app.uploads")
@@ -27,8 +29,40 @@ def _magic_ok(suffix: str, head: bytes) -> bool:
     return any(head.startswith(prefix) for prefix in _MAGIC_PREFIXES[suffix])
 
 
+def _resolve_upload_game(
+    services: Services, game_id: str | None, game_name: str | None
+) -> Game:
+    """按 game_id 绑定或按 game_name 复用/新建游戏，两者都给时校验一致。"""
+    game_id = (game_id or "").strip() or None
+    game_name = (game_name or "").strip() or None
+    if not game_id and not game_name:
+        raise AppError(
+            ErrorCode.GAME_REQUIRED, "上传需要指定游戏：提供 game_id 或 game_name"
+        )
+
+    game: Game | None = None
+    if game_id:
+        game = services.games.get(game_id)
+        if game is None:
+            raise AppError(ErrorCode.GAME_NOT_FOUND, "游戏不存在", status_code=404)
+    if game_name:
+        created = services.games.create_game(game_name)
+        if game is not None and created.game.game_id != game.game_id:
+            raise AppError(
+                ErrorCode.INVALID_PARAMETER, "game_id 与 game_name 指向不同游戏"
+            )
+        game = created.game
+    assert game is not None
+    return game
+
+
 @router.post("/uploads", status_code=202)
-async def upload_document(request: Request, file: UploadFile = File(...)) -> dict[str, str]:
+async def upload_document(
+    request: Request,
+    file: UploadFile = File(...),
+    game_id: str | None = Form(None),
+    game_name: str | None = Form(None),
+) -> dict[str, str]:
     settings = request.app.state.settings
     services = request.app.state.services
 
@@ -82,12 +116,20 @@ async def upload_document(request: Request, file: UploadFile = File(...)) -> dic
         raise AppError(ErrorCode.INVALID_FILE_TYPE, "文件内容与扩展名不匹配")
 
     checksum = hasher.hexdigest()
+    try:
+        game = _resolve_upload_game(services, game_id, game_name)
+    except AppError:
+        temp_path.unlink(missing_ok=True)
+        raise
+
+    document_id = document_id_for(game.game_id, checksum)
     services.tasks.create(
         task_id=task_id,
-        game_id=settings.game_id,
+        game_id=game.game_id,
         checksum=checksum,
         original_name=original_name,
         temp_path=str(temp_path),
+        document_id=document_id,
     )
     logger.info(
         "upload_accepted",
@@ -95,10 +137,17 @@ async def upload_document(request: Request, file: UploadFile = File(...)) -> dic
             "event": "upload_accepted",
             "task_id": task_id,
             "checksum": checksum,
+            "game_id": game.game_id,
         },
     )
     services.ingestion.submit(task_id)
-    return {"task_id": task_id, "status": "pending", "checksum": checksum}
+    return {
+        "task_id": task_id,
+        "status": "pending",
+        "checksum": checksum,
+        "game_id": game.game_id,
+        "document_id": document_id,
+    }
 
 
 @router.get("/tasks/{task_id}")
@@ -109,6 +158,7 @@ def get_task(request: Request, task_id: str) -> dict[str, object]:
     return {
         "task_id": record.task_id,
         "game_id": record.game_id,
+        "document_id": record.document_id,
         "checksum": record.checksum,
         "status": record.status,
         "progress": record.progress,

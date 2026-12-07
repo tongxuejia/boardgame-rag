@@ -1,6 +1,6 @@
 # 桌游规则 RAG
 
-把扫描版桌游规则书入库，用自然语言提问，只依据规则原文回答并标注页码。单游戏、无对话记忆，全部模型在 CPU 上运行。
+把扫描版桌游规则书入库，用自然语言提问，只依据规则原文回答并标注页码。支持多款桌游：上传时绑定或新建游戏，提问时自动识别游戏，无法确定时让你选一次。无对话记忆，全部模型在 CPU 上运行。
 
 ## 环境要求
 
@@ -28,11 +28,12 @@ Copy-Item .env.example .env
 
 | 变量 | 说明 |
 | --- | --- |
-| `GAME_ID` | 本期固定游戏标识，例如 `azul` |
 | `MODEL_ROOT` | 模型根目录，默认 `E:\AI\shared-models` |
 | `EMBEDDING_MODEL_PATH` | 本地 bge 模型目录 |
 | `SIMILARITY_THRESHOLD` | 相关度阈值，低于该值直接拒答 |
 | `LLM_BASE_URL` / `LLM_API_KEY` / `LLM_MODEL` | OpenAI 兼容的模型服务 |
+
+游戏不写入配置：每个游戏由上传时绑定的名称创建，并可在网页维护别名。
 
 PaddleX 版面模型不需要手动下载：首次上传扫描件时会缓存到
 `%MODEL_ROOT%\paddlex`（也可用 `PADDLE_PDX_CACHE_HOME` 显式指定）。
@@ -48,8 +49,10 @@ PaddleX 版面模型不需要手动下载：首次上传扫描件时会缓存到
 
 打开 <http://127.0.0.1:8000/>：
 
-1. 在「规则资料」选择 PDF / PNG / JPG 并上传，等待状态变为「处理完成」。
-2. 在「提问」输入问题，答案会边生成边显示，完成后展示来源页码区间与章节路径。
+1. 在「规则资料」选择或新建游戏，再上传 PDF / PNG / JPG，等待状态变为「处理完成」。
+2. 在「提问」输入问题，系统会按游戏名称或别名自动识别；无法唯一确定时页面给出候选。答案会边生成边显示，完成后展示来源页码区间与章节路径。
+
+同一游戏可以累积多份资料；如需替换旧规则，先在资料列表中删除旧资料再上传。
 
 首次处理扫描件会下载 PP-StructureV3 模型并做 CPU OCR，耗时较长；之后走缓存。
 启动时加载本地 embedding 模型约需 30–60 秒，`/health/ready` 返回 200 表示就绪。
@@ -58,9 +61,15 @@ PaddleX 版面模型不需要手动下载：首次上传扫描件时会缓存到
 
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
-| `POST` | `/api/uploads` | multipart 上传 `file`，返回 202 与 `task_id` |
+| `GET` | `/api/games` | 列出游戏、别名与资料数 |
+| `POST` | `/api/games` | `{"name": "...", "aliases": []}`，同名或命中别名时复用 |
+| `POST` | `/api/games/{game_id}/aliases` | `{"alias": "..."}` 添加别名 |
+| `DELETE` | `/api/games/{game_id}/aliases/{alias}` | 删除别名 |
+| `GET` | `/api/games/{game_id}/documents` | 列出该游戏已入库资料 |
+| `DELETE` | `/api/documents/{document_id}` | 删除单份资料及其切块 |
+| `POST` | `/api/uploads` | multipart 上传 `file` + `game_id` 或 `game_name`，返回 202 |
 | `GET` | `/api/tasks/{task_id}` | 轮询任务状态、进度与失败原因 |
-| `POST` | `/api/query` | `{"question": "..."}`，返回 SSE：`delta` / `source` / `refusal` / `error` / `done` |
+| `POST` | `/api/query` | `{"question": "...", "game_id": "可选"}`，返回 SSE：`game` / `game_selection_required` / `delta` / `source` / `refusal` / `error` / `done` |
 | `GET` | `/health/live`、`/health/ready` | 存活与就绪检查 |
 
 ## 运行产物
@@ -68,7 +77,7 @@ PaddleX 版面模型不需要手动下载：首次上传扫描件时会缓存到
 ```
 data/
   qdrant/          # 向量库（本地模式）
-  tasks.db         # 上传任务状态
+  tasks.db         # 上传任务、游戏目录、别名与资料记录
   uploads/         # 上传临时文件
   origins/         # 按 SHA-256 归档的原件
   logs/app.jsonl   # JSON lines 运行日志

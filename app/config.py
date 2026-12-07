@@ -21,7 +21,6 @@ class Settings(BaseSettings):
     )
 
     # 必填项
-    game_id: str = Field(..., min_length=1, description="本期固定的游戏标识")
     model_root: Path = Field(..., description="模型根目录")
     embedding_model_path: Path = Field(..., description="本地 embedding 模型目录")
     similarity_threshold: float = Field(..., ge=0.0, le=1.0, description="相关度阈值")

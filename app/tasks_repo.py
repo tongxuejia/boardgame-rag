@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS tasks (
     progress INTEGER NOT NULL DEFAULT 0,
     error_code TEXT,
     error_message TEXT,
+    document_id TEXT,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
 )
@@ -41,6 +42,7 @@ class TaskRecord:
     progress: int
     error_code: str | None
     error_message: str | None
+    document_id: str | None
     created_at: str
     updated_at: str
 
@@ -53,6 +55,11 @@ class TaskRepository:
         self._db_path.parent.mkdir(parents=True, exist_ok=True)
         with self._connect() as conn:
             conn.execute(_SCHEMA)
+            columns = {
+                row["name"] for row in conn.execute("PRAGMA table_info(tasks)").fetchall()
+            }
+            if "document_id" not in columns:
+                conn.execute("ALTER TABLE tasks ADD COLUMN document_id TEXT")
 
     def _connect(self) -> sqlite3.Connection:
         conn = sqlite3.connect(self._db_path, timeout=30)
@@ -67,14 +74,15 @@ class TaskRepository:
         checksum: str,
         original_name: str,
         temp_path: str | None,
+        document_id: str | None = None,
     ) -> TaskRecord:
         now = _now()
         with self._connect() as conn:
             conn.execute(
                 "INSERT INTO tasks (task_id, game_id, checksum, original_name, temp_path,"
-                " status, progress, created_at, updated_at)"
-                " VALUES (?, ?, ?, ?, ?, 'pending', 0, ?, ?)",
-                (task_id, game_id, checksum, original_name, temp_path, now, now),
+                " status, progress, document_id, created_at, updated_at)"
+                " VALUES (?, ?, ?, ?, ?, 'pending', 0, ?, ?, ?)",
+                (task_id, game_id, checksum, original_name, temp_path, document_id, now, now),
             )
         record = self.get(task_id)
         assert record is not None

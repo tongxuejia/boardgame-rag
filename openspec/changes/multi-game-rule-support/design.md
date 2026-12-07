@@ -80,7 +80,7 @@
 3. `Retriever.retrieve` 签名改为 `retrieve(query, limit, *, game_id)`；`QdrantRetriever` 不再在构造时绑定游戏。
 4. 其余拒答、流式生成、来源拼装保持不变；`source` 事件中的每条来源继续带 `game_id`。
 
-`game_selection_required` 用业务事件而非 HTTP 错误，保持流式接口形态一致，网页可直接在同一问题下重发并携带所选 `game_id`。显式 `game_id` 不存在属于请求错误：在建立 SSE 流之前返回 HTTP 400 `GAME_NOT_FOUND`，不发送任何流事件。
+`game_selection_required` 用业务事件而非 HTTP 错误，保持流式接口形态一致，网页可直接在同一问题下重发并携带所选 `game_id`。显式 `game_id` 不存在属于请求错误：在建立 SSE 流之前返回 HTTP 404 `GAME_NOT_FOUND`，不发送任何流事件。
 
 ### D6. 网页保持单输入框，候选选择作为一次性兜底
 

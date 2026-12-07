@@ -6,8 +6,9 @@ import time
 from pathlib import Path
 
 from app.errors import ErrorCode, IngestionError
+from app.games import document_id_for
 from app.tasks_repo import TaskRepository
-from tests.conftest import FakeIndexer, make_services, make_settings
+from tests.conftest import FakeIndexer, default_game, make_services, make_settings
 
 
 def _pdf_bytes(content: str = "规则") -> bytes:
@@ -24,25 +25,66 @@ def _wait_for_status(client, task_id: str, timeout: float = 10.0) -> dict:
     raise AssertionError(f"任务未在 {timeout}s 内结束: {payload}")
 
 
-def _upload(client, name: str, data: bytes):
-    return client.post("/api/uploads", files={"file": (name, data, "application/pdf")})
+def _upload(client, name: str, data: bytes, **fields):
+    form = {key: value for key, value in fields.items() if value is not None}
+    return client.post(
+        "/api/uploads", files={"file": (name, data, "application/pdf")}, data=form
+    )
 
 
 def test_upload_pdf_returns_202_and_completes(client, services) -> None:
-    response = _upload(client, "rules.pdf", _pdf_bytes())
+    game = default_game(services)
+    response = _upload(client, "rules.pdf", _pdf_bytes(), game_id=game.game_id)
     assert response.status_code == 202
     body = response.json()
     assert body["status"] == "pending"
     assert len(body["checksum"]) == 64
+    assert body["game_id"] == game.game_id
+    assert body["document_id"] == document_id_for(game.game_id, body["checksum"])
 
     task = _wait_for_status(client, body["task_id"])
     assert task["status"] == "success"
     assert task["progress"] == 100
+    assert task["document_id"] == body["document_id"]
     assert services.store.count() == 1
+
+    documents = services.games.list_documents(game.game_id)
+    assert [document.document_id for document in documents] == [body["document_id"]]
 
     archived = services.settings.origins_dir / f"{body['checksum']}.pdf"
     assert archived.exists()
     assert archived.read_bytes() == _pdf_bytes()
+
+
+def test_upload_requires_game(client) -> None:
+    response = _upload(client, "rules.pdf", _pdf_bytes())
+    assert response.status_code == 400
+    assert response.json()["code"] == ErrorCode.GAME_REQUIRED.value
+
+
+def test_upload_rejects_unknown_game(client) -> None:
+    response = _upload(client, "rules.pdf", _pdf_bytes(), game_id="not-exists")
+    assert response.status_code == 404
+    assert response.json()["code"] == ErrorCode.GAME_NOT_FOUND.value
+
+
+def test_upload_with_game_name_creates_game(client, services) -> None:
+    response = _upload(client, "rules.pdf", _pdf_bytes(), game_name="卡坦岛")
+    assert response.status_code == 202
+    body = response.json()
+    game = services.games.find("卡坦岛")
+    assert game is not None
+    assert body["game_id"] == game.game_id
+    _wait_for_status(client, body["task_id"])
+
+
+def test_upload_with_mismatched_game_fields_is_rejected(client, services) -> None:
+    game = default_game(services)
+    response = _upload(
+        client, "rules.pdf", _pdf_bytes(), game_id=game.game_id, game_name="另一款"
+    )
+    assert response.status_code == 400
+    assert response.json()["code"] == ErrorCode.INVALID_PARAMETER.value
 
 
 def test_upload_rejects_unsupported_file_type(client) -> None:
@@ -64,51 +106,64 @@ def test_task_not_found(client) -> None:
 
 
 def test_repeated_upload_is_idempotent(client, services) -> None:
+    game = default_game(services)
     data = _pdf_bytes("同一份规则")
-    first = _upload(client, "rules.pdf", data).json()
+    first = _upload(client, "rules.pdf", data, game_id=game.game_id).json()
     _wait_for_status(client, first["task_id"])
     count_after_first = services.store.count()
 
-    second = _upload(client, "rules.pdf", data).json()
+    second = _upload(client, "rules.pdf", data, game_id=game.game_id).json()
     task = _wait_for_status(client, second["task_id"])
     assert task["status"] == "success"
+    assert second["document_id"] == first["document_id"]
+    assert task["document_id"] == first["document_id"]
     assert services.store.count() == count_after_first == 1
+    assert len(services.games.list_documents(game.game_id)) == 1
 
 
-def test_failed_task_reports_error_code(tmp_path: Path) -> None:
-    from fastapi.testclient import TestClient
+def test_second_document_accumulates_in_same_game(client, services) -> None:
+    game = default_game(services)
+    first = _upload(client, "base.pdf", _pdf_bytes("基础规则"), game_id=game.game_id).json()
+    _wait_for_status(client, first["task_id"])
+    second = _upload(client, "expansion.pdf", _pdf_bytes("扩展规则"), game_id=game.game_id).json()
+    _wait_for_status(client, second["task_id"])
 
-    from app.main import create_app
-    from tests.conftest import make_settings
+    assert services.store.count() == 2
+    documents = services.games.list_documents(game.game_id)
+    assert {document.document_id for document in documents} == {
+        first["document_id"],
+        second["document_id"],
+    }
 
-    settings = make_settings(data_dir=tmp_path / "data")
-    services = make_services(tmp_path)
+
+def test_same_file_to_two_games_is_isolated(client, services) -> None:
+    first_game = default_game(services)
+    second_game = services.games.create_game("第二款桌游").game
+    data = _pdf_bytes("共享规则")
+
+    first = _upload(client, "rules.pdf", data, game_id=first_game.game_id).json()
+    _wait_for_status(client, first["task_id"])
+    second = _upload(client, "rules.pdf", data, game_id=second_game.game_id).json()
+    _wait_for_status(client, second["task_id"])
+
+    assert first["document_id"] != second["document_id"]
+    assert services.store.count_matching(game_id=first_game.game_id) == 1
+    assert services.store.count_matching(game_id=second_game.game_id) == 1
+    assert services.store.count() == 2
+
+
+def test_failed_task_reports_error_code(client, services) -> None:
+    game = default_game(services)
     services.ingestion._indexer = FakeIndexer(
-        services.store,
-        settings.game_id,
-        fail=IngestionError(ErrorCode.OCR_FAILED, "样本过于模糊"),
+        services.store, fail=IngestionError(ErrorCode.OCR_FAILED, "样本过于模糊")
     )
-    with TestClient(create_app(settings, services)) as client:
-        body = _upload(client, "rules.pdf", _pdf_bytes()).json()
-        task = _wait_for_status(client, body["task_id"])
-        assert services.store.count() == 0
+    body = _upload(client, "rules.pdf", _pdf_bytes(), game_id=game.game_id).json()
+    task = _wait_for_status(client, body["task_id"])
+
     assert task["status"] == "failed"
     assert task["error_code"] == ErrorCode.OCR_FAILED.value
     assert "模糊" in task["error_message"]
-
-
-def test_new_document_replaces_old_chunks(client, services) -> None:
-    old = _upload(client, "rules.pdf", _pdf_bytes("旧规则")).json()
-    _wait_for_status(client, old["task_id"])
-    assert services.store.count() == 1
-
-    new = _upload(client, "rules-v2.pdf", _pdf_bytes("新规则")).json()
-    _wait_for_status(client, new["task_id"])
-
-    hits = services.store.query([1.0, 0.0, 0.0], game_id=services.settings.game_id, limit=10)
-    assert services.store.count() == 1
-    assert hits[0].payload["checksum"] == new["checksum"]
-    assert hits[0].payload["text"] == "测试规则正文"
+    assert services.store.count() == 0
 
 
 def test_startup_marks_interrupted_tasks_failed(tmp_path: Path) -> None:
@@ -117,7 +172,7 @@ def test_startup_marks_interrupted_tasks_failed(tmp_path: Path) -> None:
     tasks = TaskRepository(settings.sqlite_path)
     tasks.create(
         task_id="pending-task",
-        game_id=settings.game_id,
+        game_id="test-game",
         checksum="a" * 64,
         original_name="a.pdf",
         temp_path=None,

@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -15,6 +16,7 @@ sys.path.insert(0, str(ROOT))
 
 from app.config import get_settings
 from app.embedding import LocalEmbedder
+from app.games import GameRepository
 from app.retrieval.fusion import fuse
 from app.retrieval.qdrant_retriever import QdrantRetriever
 from app.storage.qdrant_store import QdrantStore
@@ -25,17 +27,29 @@ def _covers(chunk, page: int) -> bool:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description="按游戏评测检索命中与拒答")
+    parser.add_argument("--game-id", default=None, help="要评测的游戏标识；仅一款游戏时可省略")
+    args = parser.parse_args()
+
     settings = get_settings()
     dataset_path = ROOT / "eval" / "azul_eval.json"
     items = json.loads(dataset_path.read_text(encoding="utf-8"))
 
+    game_id = args.game_id
+    if not game_id:
+        games = GameRepository(settings.sqlite_path).list_games()
+        if len(games) != 1:
+            print("存在多款游戏或目录为空，请使用 --game-id 指定要评测的游戏。")
+            return 1
+        game_id = games[0].game_id
+
     store = QdrantStore(settings.qdrant_path)
     embedder = LocalEmbedder(settings.embedding_model_path)
-    retriever = QdrantRetriever(store, embedder, settings.game_id)
+    retriever = QdrantRetriever(store, embedder)
 
     rows = []
     for item in items:
-        route_results = retriever.retrieve(item["question"], settings.top_k)
+        route_results = retriever.retrieve(item["question"], settings.top_k, game_id=game_id)
         chunks = fuse(route_results, settings.top_k)
         best = max((chunk.score for chunk in chunks), default=0.0)
         predicted_refuse = best < settings.similarity_threshold

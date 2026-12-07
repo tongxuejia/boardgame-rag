@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from app.config import Settings, get_settings
+from app.games import Game, GameRepository
 from app.ingestion.chunker import Chunk, make_chunk_id
 from app.ingestion.service import IngestionService
 from app.retrieval.base import RouteResults, ScoredChunk
@@ -17,12 +18,12 @@ from app.storage.qdrant_store import ChunkPoint, QdrantStore
 from app.tasks_repo import TaskRepository
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+TEST_GAME_NAME = "测试游戏"
 
 
 def make_settings(**overrides) -> Settings:
     """构造测试配置，不读取 .env。"""
     values = {
-        "game_id": "test-game",
         "model_root": Path("E:/AI/shared-models"),
         "embedding_model_path": Path("E:/AI/shared-models/bge-small-zh-v1.5"),
         "similarity_threshold": 0.45,
@@ -47,19 +48,18 @@ class FakeEmbedder:
 class FakeIndexer:
     """不解析真实文件，直接产出/写入固定切块。"""
 
-    def __init__(self, store: QdrantStore, game_id: str, fail: Exception | None = None) -> None:
+    def __init__(self, store: QdrantStore, fail: Exception | None = None) -> None:
         self._store = store
-        self._game_id = game_id
         self.fail = fail
         self.build_calls = 0
 
-    def build(self, path, checksum: str) -> list[Chunk]:
+    def build(self, path, checksum: str, game_id: str) -> list[Chunk]:
         self.build_calls += 1
         if self.fail is not None:
             raise self.fail
         return [
             Chunk(
-                chunk_id=make_chunk_id(self._game_id, checksum, "第一章", 0),
+                chunk_id=make_chunk_id(game_id, checksum, "第一章", 0),
                 index=0,
                 text="测试规则正文",
                 section_path="第一章",
@@ -69,7 +69,14 @@ class FakeIndexer:
             )
         ]
 
-    def write(self, chunks: list[Chunk], checksum: str, source_file: str) -> int:
+    def write(
+        self,
+        chunks: list[Chunk],
+        checksum: str,
+        source_file: str,
+        game_id: str,
+        document_id: str,
+    ) -> int:
         self._store.upsert(
             [
                 ChunkPoint(
@@ -77,7 +84,8 @@ class FakeIndexer:
                     vector=[1.0, 0.0, 0.0],
                     payload={
                         "text": chunk.text,
-                        "game_id": self._game_id,
+                        "game_id": game_id,
+                        "document_id": document_id,
                         "section_path": chunk.section_path,
                         "page_start": chunk.page_start,
                         "page_end": chunk.page_end,
@@ -96,7 +104,7 @@ class FakeRetriever:
     def __init__(self, hits: list[ScoredChunk]) -> None:
         self._hits = hits
 
-    def retrieve(self, query: str, limit: int) -> RouteResults:
+    def retrieve(self, query: str, limit: int, *, game_id: str) -> RouteResults:
         return RouteResults(routes={"dense": self._hits[:limit]})
 
 
@@ -119,6 +127,7 @@ def make_services(
     indexer: FakeIndexer | None = None,
     llm: FakeLLM | None = None,
     retriever=None,
+    with_game: bool = True,
 ) -> Services:
     settings = make_settings(data_dir=tmp_path / "data")
     for directory in (
@@ -129,15 +138,19 @@ def make_services(
     ):
         directory.mkdir(parents=True, exist_ok=True)
     tasks = TaskRepository(settings.sqlite_path)
+    games = GameRepository(settings.sqlite_path)
+    if with_game:
+        games.create_game(TEST_GAME_NAME)
     store = QdrantStore(settings.qdrant_path)
     store.ensure_collection(3)
     executor = ThreadPoolExecutor(max_workers=1)
-    indexer = indexer or FakeIndexer(store, settings.game_id)
-    ingestion = IngestionService(settings, tasks, store, indexer, executor)
-    retriever = retriever or QdrantRetriever(store, FakeEmbedder(), settings.game_id)
+    indexer = indexer or FakeIndexer(store)
+    ingestion = IngestionService(settings, tasks, store, indexer, executor, games)
+    retriever = retriever or QdrantRetriever(store, FakeEmbedder())
     return Services(
         settings=settings,
         tasks=tasks,
+        games=games,
         store=store,
         embedder=FakeEmbedder(),
         retriever=retriever,
@@ -145,6 +158,12 @@ def make_services(
         ingestion=ingestion,
         executor=executor,
     )
+
+
+def default_game(services: Services) -> Game:
+    games = services.games.list_games()
+    assert games, "测试服务应至少包含一款游戏"
+    return games[0]
 
 
 @pytest.fixture(autouse=True)

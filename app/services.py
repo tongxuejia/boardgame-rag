@@ -8,6 +8,7 @@ from typing import Callable
 
 from app.config import Settings
 from app.embedding import LocalEmbedder
+from app.games import GameRepository
 from app.ingestion.indexer import DocumentIndexer
 from app.ingestion.service import IngestionService
 from app.llm import LLM, OpenAICompatibleLLM
@@ -21,6 +22,7 @@ from app.tasks_repo import TaskRepository
 class Services:
     settings: Settings
     tasks: TaskRepository
+    games: GameRepository
     store: QdrantStore
     embedder: Embedder
     retriever: Retriever
@@ -45,6 +47,7 @@ def build_services(settings: Settings, *, embedder_factory: Callable[[Settings],
 
     tasks = TaskRepository(settings.sqlite_path)
     tasks.mark_interrupted_failed()
+    games = GameRepository(settings.sqlite_path)
 
     store = QdrantStore(settings.qdrant_path)
     embedder = (
@@ -53,16 +56,17 @@ def build_services(settings: Settings, *, embedder_factory: Callable[[Settings],
         else LocalEmbedder(settings.embedding_model_path)
     )
     store.ensure_collection(embedder.dimension)
-    retriever = QdrantRetriever(store, embedder, settings.game_id)
+    retriever = QdrantRetriever(store, embedder)
     llm = OpenAICompatibleLLM(settings)
     executor = ThreadPoolExecutor(
         max_workers=settings.ingest_workers, thread_name_prefix="ingest"
     )
     indexer = DocumentIndexer(settings, store, embedder)
-    ingestion = IngestionService(settings, tasks, store, indexer, executor)
+    ingestion = IngestionService(settings, tasks, store, indexer, executor, games)
     return Services(
         settings=settings,
         tasks=tasks,
+        games=games,
         store=store,
         embedder=embedder,
         retriever=retriever,

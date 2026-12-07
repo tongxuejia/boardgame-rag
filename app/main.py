@@ -12,6 +12,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from app.api.games import router as games_router
 from app.api.query import router as query_router
 from app.api.uploads import router as uploads_router
 from app.config import Settings, get_settings
@@ -39,6 +40,7 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
 
     app = FastAPI(title="桌游规则 RAG", version="0.1.0", lifespan=lifespan)
     app.include_router(uploads_router)
+    app.include_router(games_router)
     app.include_router(query_router)
 
     @app.middleware("http")
@@ -95,12 +97,12 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
 
     @app.get("/health/ready")
     def readiness(request: Request) -> dict[str, object]:
-        settings: Settings = request.app.state.settings
+        services = request.app.state.services
         return {
             "status": "ok",
             "checks": {
                 "config": "ok",
-                "game_id": settings.game_id,
+                "games": len(services.games.list_games()),
                 "vector_store": "ok",
                 "embedding": "ok",
             },

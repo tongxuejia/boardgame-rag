@@ -11,7 +11,6 @@ def test_missing_required_fields_fail_fast(
     monkeypatch: pytest.MonkeyPatch, tmp_path
 ) -> None:
     for name in (
-        "GAME_ID",
         "MODEL_ROOT",
         "EMBEDDING_MODEL_PATH",
         "SIMILARITY_THRESHOLD",
@@ -25,16 +24,28 @@ def test_missing_required_fields_fail_fast(
     with pytest.raises(ConfigError) as excinfo:
         get_settings(env_file=tmp_path / "absent.env")
     message = str(excinfo.value)
-    assert "GAME_ID" in message
     assert "EMBEDDING_MODEL_PATH" in message
     assert "SIMILARITY_THRESHOLD" in message
+
+
+def test_game_id_is_no_longer_required() -> None:
+    assert "game_id" not in Settings.model_fields
+    settings = Settings(
+        _env_file=None,
+        model_root="E:/AI/shared-models",
+        embedding_model_path="E:/AI/shared-models/bge-small-zh-v1.5",
+        similarity_threshold=0.4,
+        llm_base_url="http://localhost/v1",
+        llm_api_key="k",
+        llm_model="m",
+    )
+    assert settings.top_k == 5
 
 
 def test_threshold_out_of_range_is_rejected() -> None:
     with pytest.raises(Exception):
         Settings(
             _env_file=None,
-            game_id="g",
             model_root="E:/AI/shared-models",
             embedding_model_path="E:/AI/shared-models/bge-small-zh-v1.5",
             similarity_threshold=1.5,

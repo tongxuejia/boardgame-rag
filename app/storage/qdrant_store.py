@@ -76,11 +76,15 @@ class QdrantStore:
             ],
         )
 
-    def delete_by_game(self, game_id: str) -> None:
+    def delete_by_game_checksum(self, game_id: str, checksum: str) -> None:
+        """删除某游戏下某份资料的全部切块，不影响同游戏其他资料。"""
         self._client.delete(
             collection_name=self._collection,
             points_selector=Filter(
-                must=[FieldCondition(key="game_id", match=MatchValue(value=game_id))]
+                must=[
+                    FieldCondition(key="game_id", match=MatchValue(value=game_id)),
+                    FieldCondition(key="checksum", match=MatchValue(value=checksum)),
+                ]
             ),
             wait=True,
         )

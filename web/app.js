@@ -1,5 +1,15 @@
 const el = {
-  badge: document.getElementById("gameBadge"),
+  gameSelect: document.getElementById("gameSelect"),
+  toggleNewGame: document.getElementById("toggleNewGame"),
+  newGameBox: document.getElementById("newGameBox"),
+  newGameName: document.getElementById("newGameName"),
+  newGameAliases: document.getElementById("newGameAliases"),
+  createGameButton: document.getElementById("createGameButton"),
+  gameError: document.getElementById("gameError"),
+  aliasPanel: document.getElementById("aliasPanel"),
+  aliasList: document.getElementById("aliasList"),
+  aliasInput: document.getElementById("aliasInput"),
+  addAliasButton: document.getElementById("addAliasButton"),
   dropzone: document.getElementById("dropzone"),
   fileInput: document.getElementById("fileInput"),
   selectedFile: document.getElementById("selectedFile"),
@@ -10,10 +20,14 @@ const el = {
   taskProgress: document.getElementById("taskProgress"),
   uploadError: document.getElementById("uploadError"),
   uploadSuccess: document.getElementById("uploadSuccess"),
+  documentPanel: document.getElementById("documentPanel"),
+  documentList: document.getElementById("documentList"),
   queryForm: document.getElementById("queryForm"),
   questionInput: document.getElementById("questionInput"),
   askButton: document.getElementById("askButton"),
+  gameChoices: document.getElementById("gameChoices"),
   answerBox: document.getElementById("answerBox"),
+  answerGame: document.getElementById("answerGame"),
   answerBody: document.getElementById("answerBody"),
   sourceBox: document.getElementById("sourceBox"),
   sourceList: document.getElementById("sourceList"),
@@ -28,21 +42,234 @@ const STATUS_TEXT = {
   failed: "处理失败",
 };
 
+let games = [];
 let selectedFile = null;
 let polling = false;
+let currentQuestion = "";
 
 function show(node) { node.classList.remove("hidden"); }
 function hide(node) { node.classList.add("hidden"); }
 
-async function loadGameBadge() {
-  try {
-    const response = await fetch("/health/ready");
-    if (!response.ok) throw new Error("readiness failed");
-    const body = await response.json();
-    el.badge.textContent = `游戏：${body.checks.game_id || "未配置"}`;
-  } catch {
-    el.badge.textContent = "游戏：未知";
+async function fetchJson(url, options) {
+  const response = await fetch(url, options);
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = new Error(body.message || `请求失败（HTTP ${response.status}）`);
+    error.code = body.code;
+    throw error;
   }
+  return body;
+}
+
+function selectedGame() {
+  return games.find((game) => game.game_id === el.gameSelect.value) || null;
+}
+
+function parseAliases(raw) {
+  return raw
+    .split(/[,，]/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+}
+
+async function loadGames(preferredId) {
+  const body = await fetchJson("/api/games");
+  games = body.games || [];
+  el.gameSelect.innerHTML = "";
+
+  if (!games.length) {
+    el.gameSelect.add(new Option("（还没有游戏，请先新建）", ""));
+    el.gameSelect.disabled = true;
+    el.uploadButton.disabled = true;
+    hide(el.aliasPanel);
+    hide(el.documentPanel);
+    return;
+  }
+
+  el.gameSelect.disabled = false;
+  games.forEach((game) => {
+    el.gameSelect.add(new Option(`${game.name}（${game.document_count} 份资料）`, game.game_id));
+  });
+  const keep = preferredId || el.gameSelect.value;
+  if (games.some((game) => game.game_id === keep)) {
+    el.gameSelect.value = keep;
+  }
+  await updateSelectedGame();
+}
+
+async function updateSelectedGame() {
+  const game = selectedGame();
+  el.uploadButton.disabled = !(game && selectedFile) || polling;
+  if (!game) {
+    hide(el.aliasPanel);
+    hide(el.documentPanel);
+    return;
+  }
+  renderAliases(game);
+  await loadDocuments(game);
+}
+
+function renderAliases(game) {
+  el.aliasList.innerHTML = "";
+  if (!game.aliases.length) {
+    const empty = document.createElement("span");
+    empty.className = "muted";
+    empty.textContent = "还没有别名，可添加常用叫法提升识别率。";
+    el.aliasList.appendChild(empty);
+  }
+  game.aliases.forEach((alias) => {
+    const tag = document.createElement("span");
+    tag.className = "tag";
+    tag.appendChild(document.createTextNode(alias));
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "tag__remove";
+    remove.textContent = "×";
+    remove.title = `删除别名 ${alias}`;
+    remove.addEventListener("click", () => deleteAlias(game, alias));
+    tag.appendChild(remove);
+    el.aliasList.appendChild(tag);
+  });
+  show(el.aliasPanel);
+}
+
+async function loadDocuments(game) {
+  try {
+    const body = await fetchJson(`/api/games/${encodeURIComponent(game.game_id)}/documents`);
+    renderDocuments(game, body.documents || []);
+  } catch (error) {
+    showUploadError(error.message || "资料列表加载失败。", error.code);
+  }
+}
+
+function renderDocuments(game, documents) {
+  el.documentList.innerHTML = "";
+  if (!documents.length) {
+    const item = document.createElement("li");
+    item.className = "muted";
+    item.textContent = "还没有入库的资料。";
+    el.documentList.appendChild(item);
+  }
+  documents.forEach((document) => {
+    const item = document.createElement("li");
+    item.className = "document";
+
+    const info = document.createElement("div");
+    info.className = "document__info";
+    const name = document.createElement("strong");
+    name.textContent = document.original_name;
+    const meta = document.createElement("div");
+    meta.className = "muted";
+    const created = document.created_at ? new Date(document.created_at).toLocaleString() : "";
+    meta.textContent = `${document.chunk_count} 个切块 · 校验和 ${document.checksum.slice(0, 12)}…${created ? ` · ${created}` : ""}`;
+    info.appendChild(name);
+    info.appendChild(meta);
+
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "button button--danger button--small";
+    remove.textContent = "删除";
+    remove.addEventListener("click", () => deleteDocument(game, document));
+
+    item.appendChild(info);
+    item.appendChild(remove);
+    el.documentList.appendChild(item);
+  });
+  show(el.documentPanel);
+}
+
+async function deleteDocument(game, document) {
+  const confirmed = window.confirm(
+    `确定删除《${game.name}》的资料「${document.original_name}」吗？删除后检索将不再使用它。`
+  );
+  if (!confirmed) return;
+  try {
+    await fetchJson(`/api/documents/${encodeURIComponent(document.document_id)}`, {
+      method: "DELETE",
+    });
+    el.uploadSuccess.textContent = "资料已删除，后续检索不再使用它。";
+    show(el.uploadSuccess);
+    await loadGames(game.game_id);
+  } catch (error) {
+    showUploadError(error.message || "删除资料失败。", error.code);
+  }
+}
+
+async function deleteAlias(game, alias) {
+  const confirmed = window.confirm(`确定删除别名「${alias}」吗？`);
+  if (!confirmed) return;
+  try {
+    await fetchJson(
+      `/api/games/${encodeURIComponent(game.game_id)}/aliases/${encodeURIComponent(alias)}`,
+      { method: "DELETE" }
+    );
+    await loadGames(game.game_id);
+  } catch (error) {
+    showUploadError(error.message || "删除别名失败。", error.code);
+  }
+}
+
+async function createGame() {
+  const name = el.newGameName.value.trim();
+  if (!name) {
+    showGameError("请填写游戏名称。");
+    return;
+  }
+  el.createGameButton.disabled = true;
+  try {
+    const body = await fetchJson("/api/games", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, aliases: parseAliases(el.newGameAliases.value) }),
+    });
+    hide(el.newGameBox);
+    hide(el.gameError);
+    el.newGameName.value = "";
+    el.newGameAliases.value = "";
+    await loadGames(body.game_id);
+    el.uploadSuccess.textContent = body.created
+      ? `游戏《${body.name}》已创建，现在可以上传资料。`
+      : `已有游戏《${body.name}》，已关联到它。`;
+    show(el.uploadSuccess);
+  } catch (error) {
+    showGameError(
+      error.code === "ALIAS_CONFLICT"
+        ? `${error.message}，请换一个别名。`
+        : error.message || "创建游戏失败。"
+    );
+  } finally {
+    el.createGameButton.disabled = false;
+  }
+}
+
+async function addAlias() {
+  const game = selectedGame();
+  const alias = el.aliasInput.value.trim();
+  if (!game || !alias) return;
+  el.addAliasButton.disabled = true;
+  try {
+    await fetchJson(`/api/games/${encodeURIComponent(game.game_id)}/aliases`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ alias }),
+    });
+    el.aliasInput.value = "";
+    await loadGames(game.game_id);
+  } catch (error) {
+    showUploadError(
+      error.code === "ALIAS_CONFLICT"
+        ? `${error.message}，请换一个别名。`
+        : error.message || "添加别名失败。",
+      error.code
+    );
+  } finally {
+    el.addAliasButton.disabled = false;
+  }
+}
+
+function showGameError(message) {
+  el.gameError.textContent = message;
+  show(el.gameError);
 }
 
 function pickFile(file) {
@@ -55,7 +282,7 @@ function pickFile(file) {
   }
   selectedFile = file;
   el.selectedFile.textContent = `${file.name} · ${(file.size / 1024 / 1024).toFixed(2)} MB`;
-  el.uploadButton.disabled = false;
+  el.uploadButton.disabled = !selectedGame();
   hide(el.uploadError);
   hide(el.uploadSuccess);
 }
@@ -66,7 +293,8 @@ function showUploadError(message, code) {
 }
 
 async function upload() {
-  if (!selectedFile || polling) return;
+  const game = selectedGame();
+  if (!selectedFile || !game || polling) return;
   hide(el.uploadError);
   hide(el.uploadSuccess);
   show(el.progressBox);
@@ -78,41 +306,35 @@ async function upload() {
 
   const form = new FormData();
   form.append("file", selectedFile, selectedFile.name);
+  form.append("game_id", game.game_id);
 
   try {
-    const response = await fetch("/api/uploads", { method: "POST", body: form });
-    const body = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      throw new Error(body.message || `上传失败（HTTP ${response.status}）`);
-    }
+    const body = await fetchJson("/api/uploads", { method: "POST", body: form });
     el.taskStatus.textContent = "任务已受理，等待处理";
-    await pollTask(body.task_id);
+    await pollTask(body.task_id, game);
   } catch (error) {
-    showUploadError(error.message || "上传失败，请重试。");
+    showUploadError(error.message || "上传失败，请重试。", error.code);
     el.taskStatus.textContent = "上传失败";
   } finally {
-    el.uploadButton.disabled = false;
+    el.uploadButton.disabled = !selectedFile;
     el.uploadButton.textContent = "上传并处理";
   }
 }
 
-async function pollTask(taskId) {
+async function pollTask(taskId, game) {
   polling = true;
   try {
     while (true) {
-      const response = await fetch(`/api/tasks/${taskId}`);
-      const task = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        throw new Error(task.message || `查询任务失败（HTTP ${response.status}）`);
-      }
+      const task = await fetchJson(`/api/tasks/${taskId}`);
       const progress = Math.max(0, Math.min(100, task.progress || 0));
       el.progressFill.style.width = `${progress}%`;
       el.taskProgress.textContent = `${progress}%`;
       el.taskStatus.textContent = STATUS_TEXT[task.status] || task.status;
 
       if (task.status === "success") {
-        el.uploadSuccess.textContent = `规则已入库（校验和 ${String(task.checksum).slice(0, 12)}…）。现在可以在下方提问。`;
+        el.uploadSuccess.textContent = `《${game.name}》的规则已入库（校验和 ${String(task.checksum).slice(0, 12)}…）。现在可以在下方提问。`;
         show(el.uploadSuccess);
+        await loadGames(game.game_id);
         return;
       }
       if (task.status === "failed") {
@@ -133,8 +355,12 @@ function resetQuery() {
   hide(el.refusalBox);
   hide(el.queryError);
   hide(el.sourceBox);
+  hide(el.gameChoices);
+  hide(el.answerGame);
   el.sourceList.textContent = "";
   el.answerBody.textContent = "";
+  el.gameChoices.innerHTML = "";
+  el.answerGame.textContent = "";
   show(el.answerBox);
 }
 
@@ -157,13 +383,44 @@ function renderSources(sources) {
   show(el.sourceBox);
 }
 
+function renderGameChoices(candidates) {
+  el.gameChoices.innerHTML = "";
+  if (!candidates.length) {
+    el.refusalBox.textContent = "还没有上传任何规则资料，请先在上方新建游戏并上传。";
+    show(el.refusalBox);
+    return;
+  }
+  const hint = document.createElement("p");
+  hint.className = "muted";
+  hint.textContent = "无法确定要查哪款游戏，请选择一次：";
+  el.gameChoices.appendChild(hint);
+  candidates.forEach((candidate) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "button button--ghost";
+    button.textContent = candidate.name;
+    button.addEventListener("click", () => {
+      hide(el.gameChoices);
+      askQuestion(currentQuestion, candidate.game_id);
+    });
+    el.gameChoices.appendChild(button);
+  });
+  show(el.gameChoices);
+}
+
 function handleEvent(name, data, state) {
-  if (name === "delta" && data.text) {
+  if (name === "game") {
+    el.answerGame.textContent = `本次游戏：${data.name}`;
+    show(el.answerGame);
+  } else if (name === "delta" && data.text) {
     el.answerBody.textContent += data.text;
     state.gotDelta = true;
   } else if (name === "source") {
     renderSources(data.sources);
     state.gotSource = true;
+  } else if (name === "game_selection_required") {
+    renderGameChoices(data.candidates || []);
+    state.needsGame = true;
   } else if (name === "refusal") {
     hide(el.answerBox);
     el.refusalBox.textContent = data.message || "资料库中没有找到相关规则，无法回答这个问题。";
@@ -177,17 +434,20 @@ function handleEvent(name, data, state) {
   }
 }
 
-async function askQuestion(question) {
+async function askQuestion(question, gameId) {
+  currentQuestion = question;
   resetQuery();
   el.askButton.disabled = true;
   el.askButton.textContent = "生成中…";
 
-  const state = { gotDelta: false, gotSource: false, refused: false, failed: false };
+  const state = { gotDelta: false, gotSource: false, refused: false, failed: false, needsGame: false };
   try {
+    const payload = { question };
+    if (gameId) payload.game_id = gameId;
     const response = await fetch("/api/query", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question }),
+      body: JSON.stringify(payload),
     });
     if (!response.ok || !response.body) {
       const body = await response.json().catch(() => ({}));
@@ -222,7 +482,7 @@ async function askQuestion(question) {
       }
     }
 
-    if (!state.gotDelta && !state.refused && !state.failed) {
+    if (!state.gotDelta && !state.refused && !state.failed && !state.needsGame) {
       throw new Error("没有收到有效回答，请重试。");
     }
   } catch (error) {
@@ -234,6 +494,20 @@ async function askQuestion(question) {
     el.askButton.textContent = "发送问题";
   }
 }
+
+el.gameSelect.addEventListener("change", updateSelectedGame);
+el.toggleNewGame.addEventListener("click", () => {
+  el.newGameBox.classList.toggle("hidden");
+  hide(el.gameError);
+});
+el.createGameButton.addEventListener("click", createGame);
+el.addAliasButton.addEventListener("click", addAlias);
+el.aliasInput.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    addAlias();
+  }
+});
 
 el.dropzone.addEventListener("click", () => el.fileInput.click());
 el.dropzone.addEventListener("keydown", (event) => {
@@ -262,4 +536,4 @@ el.queryForm.addEventListener("submit", (event) => {
   askQuestion(question);
 });
 
-loadGameBadge();
+loadGames().catch((error) => showUploadError(error.message || "游戏列表加载失败。"));

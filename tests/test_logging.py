@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 
 from app.main import create_app
 from app.retrieval.base import ScoredChunk
-from tests.conftest import FakeLLM, FakeRetriever, make_services
+from tests.conftest import FakeLLM, FakeRetriever, default_game, make_services
 
 
 def _chunk() -> ScoredChunk:
@@ -50,10 +50,12 @@ def test_query_logs_share_request_id(tmp_path: Path) -> None:
 
 def test_upload_logs_use_same_request_id(tmp_path: Path) -> None:
     services = make_services(tmp_path)
+    game = default_game(services)
     with TestClient(create_app(services.settings, services)) as client:
         client.post(
             "/api/uploads",
             files={"file": ("rules.pdf", b"%PDF-1.4\n%test", "application/pdf")},
+            data={"game_id": game.game_id},
             headers={"X-Request-ID": "req-upload-1"},
         )
         import time

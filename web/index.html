@@ -11,16 +11,38 @@
     <header class="console__header">
       <div>
         <h1>桌游规则助手</h1>
-        <p class="subtitle">上传扫描版规则书，提问时只依据资料原文回答并标注页码。</p>
+        <p class="subtitle">上传多款桌游的扫描版规则书，提问时自动识别游戏并只依据资料原文回答。</p>
       </div>
-      <span class="game-badge" id="gameBadge">游戏：读取中…</span>
     </header>
 
     <section class="card">
       <h2>规则资料</h2>
+
+      <div class="game-picker">
+        <label class="game-picker__label" for="gameSelect">游戏</label>
+        <select id="gameSelect"></select>
+        <button class="button button--ghost" id="toggleNewGame" type="button">新建游戏</button>
+      </div>
+
+      <div class="new-game hidden" id="newGameBox">
+        <input id="newGameName" type="text" placeholder="游戏名称，例如：卡坦岛" maxlength="60" />
+        <input id="newGameAliases" type="text" placeholder="别名，用逗号分隔（可选）" maxlength="160" />
+        <button class="button" id="createGameButton" type="button">创建游戏</button>
+        <div class="alert alert--error hidden" id="gameError"></div>
+      </div>
+
+      <div class="alias-panel hidden" id="aliasPanel">
+        <span class="alias-panel__label">别名</span>
+        <div class="tags" id="aliasList"></div>
+        <div class="alias-panel__add">
+          <input id="aliasInput" type="text" placeholder="添加别名" maxlength="60" />
+          <button class="button button--ghost" id="addAliasButton" type="button">添加</button>
+        </div>
+      </div>
+
       <div class="dropzone" id="dropzone" tabindex="0">
         <p class="dropzone__title">拖入 PDF / PNG / JPG，或点击选择</p>
-        <p class="dropzone__hint" id="fileHint">单份资料上传后会替换当前游戏的旧规则。</p>
+        <p class="dropzone__hint" id="fileHint">同一游戏可累积多份资料；替换旧规则请先在下方删除旧资料。</p>
         <input type="file" id="fileInput" accept=".pdf,.png,.jpg,.jpeg" hidden />
       </div>
 
@@ -39,6 +61,11 @@
 
       <div class="alert alert--error hidden" id="uploadError"></div>
       <div class="alert alert--success hidden" id="uploadSuccess"></div>
+
+      <div class="documents hidden" id="documentPanel">
+        <h3>已入库资料</h3>
+        <ul class="document-list" id="documentList"></ul>
+      </div>
     </section>
 
     <section class="card">
@@ -53,6 +80,10 @@
         ></textarea>
         <button class="button" type="submit" id="askButton">发送问题</button>
       </form>
+
+      <div class="game-choices hidden" id="gameChoices"></div>
+
+      <div class="answer__game hidden" id="answerGame"></div>
 
       <div class="answer hidden" id="answerBox">
         <div class="answer__body" id="answerBody"></div>

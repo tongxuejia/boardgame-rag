@@ -1,4 +1,4 @@
-"""入库任务执行：状态流转、原文件归档、幂等与覆盖。"""
+"""入库任务执行：状态流转、原文件归档、幂等与资料记录。"""
 
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ from pathlib import Path
 
 from app.config import Settings
 from app.errors import ErrorCode, IngestionError
+from app.games import GameRepository, document_id_for
 from app.ingestion.indexer import Indexer
 from app.logging_setup import request_id_ctx
 from app.storage.qdrant_store import QdrantStore
@@ -25,12 +26,14 @@ class IngestionService:
         store: QdrantStore,
         indexer: Indexer,
         executor: ThreadPoolExecutor,
+        games: GameRepository,
     ) -> None:
         self._settings = settings
         self._tasks = tasks
         self._store = store
         self._indexer = indexer
         self._executor = executor
+        self._games = games
 
     def submit(self, task_id: str) -> None:
         self._executor.submit(self.process, task_id, request_id_ctx.get())
@@ -54,7 +57,21 @@ class IngestionService:
             )
             self._tasks.update(task_id, status="processing", progress=30)
 
+            document_id = record.document_id or document_id_for(
+                record.game_id, record.checksum
+            )
+
             if self._store.count_matching(game_id=record.game_id, checksum=record.checksum) > 0:
+                self._games.upsert_document(
+                    document_id=document_id,
+                    game_id=record.game_id,
+                    checksum=record.checksum,
+                    original_name=record.original_name,
+                    source_file=source_file,
+                    chunk_count=self._store.count_matching(
+                        game_id=record.game_id, checksum=record.checksum
+                    ),
+                )
                 logger.info(
                     "task_skipped_duplicate",
                     extra={"event": "task_skipped_duplicate", "task_id": task_id},
@@ -62,14 +79,22 @@ class IngestionService:
                 self._tasks.update(task_id, status="success", progress=100)
                 return
 
-            chunks = self._indexer.build(archived, record.checksum)
+            chunks = self._indexer.build(archived, record.checksum, record.game_id)
             if not chunks:
                 raise IngestionError(ErrorCode.EXTRACT_FAILED, "未能从资料中提取可入库的文本")
 
-            # 覆盖式更新：新资料入库前清除该游戏旧切块（3.6）。
-            self._store.delete_by_game(record.game_id)
             self._tasks.update(task_id, status="processing", progress=70)
-            count = self._indexer.write(chunks, record.checksum, source_file)
+            count = self._indexer.write(
+                chunks, record.checksum, source_file, record.game_id, document_id
+            )
+            self._games.upsert_document(
+                document_id=document_id,
+                game_id=record.game_id,
+                checksum=record.checksum,
+                original_name=record.original_name,
+                source_file=source_file,
+                chunk_count=count,
+            )
             logger.info(
                 "chunks_indexed",
                 extra={"event": "chunks_indexed", "task_id": task_id, "chunks": count},

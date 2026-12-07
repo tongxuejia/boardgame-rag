@@ -45,3 +45,34 @@ def test_upsert_query_delete_roundtrip(store: QdrantStore) -> None:
 
     store.delete_by_source("abc.pdf")
     assert store.count() == 0
+
+
+def test_delete_by_game_checksum_only_removes_target(store: QdrantStore) -> None:
+    store.upsert(
+        [
+            ChunkPoint(id=str(uuid.uuid4()), vector=[1.0, 0.0, 0.0], payload=_payload("甲")),
+            ChunkPoint(id=str(uuid.uuid4()), vector=[1.0, 0.0, 0.0], payload=_payload("甲扩展")),
+            ChunkPoint(
+                id=str(uuid.uuid4()),
+                vector=[1.0, 0.0, 0.0],
+                payload=_payload("乙", game_id="other-game"),
+            ),
+        ]
+    )
+    # 第二个切块属于同游戏的另一份资料
+    store.upsert(
+        [
+            ChunkPoint(
+                id=str(uuid.uuid4()),
+                vector=[1.0, 0.0, 0.0],
+                payload={**_payload("甲的另一份"), "checksum": "def"},
+            )
+        ]
+    )
+
+    store.delete_by_game_checksum("test-game", "abc")
+
+    assert store.count() == 2
+    assert store.count_matching(game_id="test-game") == 1
+    assert store.count_matching(game_id="test-game", checksum="def") == 1
+    assert store.count_matching(game_id="other-game") == 1
