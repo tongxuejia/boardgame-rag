@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>桌游规则助手</title>
+  <link rel="stylesheet" href="/web/styles.css" />
+</head>
+<body>
+  <main class="console">
+    <header class="console__header">
+      <div>
+        <h1>桌游规则助手</h1>
+        <p class="subtitle">上传扫描版规则书，提问时只依据资料原文回答并标注页码。</p>
+      </div>
+      <span class="game-badge" id="gameBadge">游戏：读取中…</span>
+    </header>
+
+    <section class="card">
+      <h2>规则资料</h2>
+      <div class="dropzone" id="dropzone" tabindex="0">
+        <p class="dropzone__title">拖入 PDF / PNG / JPG，或点击选择</p>
+        <p class="dropzone__hint" id="fileHint">单份资料上传后会替换当前游戏的旧规则。</p>
+        <input type="file" id="fileInput" accept=".pdf,.png,.jpg,.jpeg" hidden />
+      </div>
+
+      <div class="upload-actions">
+        <button class="button" id="uploadButton" disabled>上传并处理</button>
+        <span class="muted" id="selectedFile">未选择文件</span>
+      </div>
+
+      <div class="progress hidden" id="progressBox">
+        <div class="progress__bar"><div class="progress__fill" id="progressFill"></div></div>
+        <div class="progress__meta">
+          <span id="taskStatus">等待中</span>
+          <span id="taskProgress">0%</span>
+        </div>
+      </div>
+
+      <div class="alert alert--error hidden" id="uploadError"></div>
+      <div class="alert alert--success hidden" id="uploadSuccess"></div>
+    </section>
+
+    <section class="card">
+      <h2>提问</h2>
+      <form id="queryForm" class="query-form">
+        <textarea
+          id="questionInput"
+          rows="3"
+          placeholder="例如：起始玩家怎么确定？"
+          maxlength="500"
+          required
+        ></textarea>
+        <button class="button" type="submit" id="askButton">发送问题</button>
+      </form>
+
+      <div class="answer hidden" id="answerBox">
+        <div class="answer__body" id="answerBody"></div>
+        <div class="answer__sources hidden" id="sourceBox">
+          <h3>来源</h3>
+          <ul id="sourceList"></ul>
+        </div>
+      </div>
+
+      <div class="alert alert--notice hidden" id="refusalBox"></div>
+      <div class="alert alert--error hidden" id="queryError"></div>
+    </section>
+  </main>
+
+  <script src="/web/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+"""Qdrant 本地模式封装测试：写入-查询-删除往返。"""
+
+from __future__ import annotations
+
+import uuid
+from pathlib import Path
+
+import pytest
+
+from app.storage.qdrant_store import ChunkPoint, QdrantStore
+
+
+def _payload(text: str, game_id: str = "test-game") -> dict:
+    return {
+        "text": text,
+        "game_id": game_id,
+        "section_path": "第一章 > 1.1 设置",
+        "page_start": 1,
+        "page_end": 1,
+        "source_file": "abc.pdf",
+        "checksum": "abc",
+        "image_refs": [],
+    }
+
+
+@pytest.fixture
+def store(tmp_path: Path):
+    qdrant = QdrantStore(tmp_path / "qdrant")
+    qdrant.ensure_collection(3)
+    yield qdrant
+    qdrant.close()
+
+
+def test_upsert_query_delete_roundtrip(store: QdrantStore) -> None:
+    point_id = str(uuid.uuid4())
+    store.upsert([ChunkPoint(id=point_id, vector=[1.0, 0.0, 0.0], payload=_payload("起始玩家为庄家"))])
+
+    hits = store.query([1.0, 0.0, 0.0], game_id="test-game", limit=5)
+    assert len(hits) == 1
+    assert hits[0].id == point_id
+    assert hits[0].payload["text"] == "起始玩家为庄家"
+    assert hits[0].score > 0.9
+
+    assert store.query([1.0, 0.0, 0.0], game_id="other-game", limit=5) == []
+
+    store.delete_by_source("abc.pdf")
+    assert store.count() == 0

@@ -1,0 +1,195 @@
+{
+  "summary": {
+    "total": 13,
+    "answerable": 11,
+    "hit5": 1.0,
+    "refusal_accuracy": 0.9231,
+    "page_accuracy": 0.6364,
+    "similarity_threshold": 0.39,
+    "top_k": 5
+  },
+  "details": [
+    {
+      "id": "q01",
+      "question": "2 位玩家时放置几个工厂展示板块？",
+      "should_refuse": false,
+      "predicted_refuse": false,
+      "best_score": 0.6074,
+      "hit5": true,
+      "top1_page_ok": true,
+      "top1": {
+        "section_path": "遊戲設置",
+        "page_start": 1,
+        "page_end": 1
+      }
+    },
+    {
+      "id": "q02",
+      "question": "游戏开始时由谁拿取起始玩家标记？",
+      "should_refuse": false,
+      "predicted_refuse": false,
+      "best_score": 0.4923,
+      "hit5": true,
+      "top1_page_ok": false,
+      "top1": {
+        "section_path": "遊戲進行 > A.工廠提供磁磚",
+        "page_start": 2,
+        "page_end": 2
+      }
+    },
+    {
+      "id": "q03",
+      "question": "每一轮由哪三个阶段组成？",
+      "should_refuse": false,
+      "predicted_refuse": false,
+      "best_score": 0.3914,
+      "hit5": true,
+      "top1_page_ok": true,
+      "top1": {
+        "section_path": "遊戲目標",
+        "page_start": 2,
+        "page_end": 2
+      }
+    },
+    {
+      "id": "q04",
+      "question": "从工厂展示板拿取磁砖时，剩余磁砖怎么处理？",
+      "should_refuse": false,
+      "predicted_refuse": false,
+      "best_score": 0.65,
+      "hit5": true,
+      "top1_page_ok": false,
+      "top1": {
+        "section_path": "遊戲進行 > 地板列",
+        "page_start": 3,
+        "page_end": 3
+      }
+    },
+    {
+      "id": "q05",
+      "question": "花纹列上已经有磁砖时，还能添加其他颜色的磁砖吗？",
+      "should_refuse": false,
+      "predicted_refuse": false,
+      "best_score": 0.581,
+      "hit5": true,
+      "top1_page_ok": false,
+      "top1": {
+        "section_path": "遊戲進行 > 地板列",
+        "page_start": 3,
+        "page_end": 3
+      }
+    },
+    {
+      "id": "q06",
+      "question": "磁砖砌墙阶段如何把花纹列上的磁砖移到墙上？",
+      "should_refuse": false,
+      "predicted_refuse": false,
+      "best_score": 0.6313,
+      "hit5": true,
+      "top1_page_ok": true,
+      "top1": {
+        "section_path": "遊戲進行 > B.磁磚砌牆",
+        "page_start": 3,
+        "page_end": 3
+      }
+    },
+    {
+      "id": "q07",
+      "question": "地板列上的磁砖如何扣分？",
+      "should_refuse": false,
+      "predicted_refuse": false,
+      "best_score": 0.6628,
+      "hit5": true,
+      "top1_page_ok": true,
+      "top1": {
+        "section_path": "計分",
+        "page_start": 4,
+        "page_end": 4
+      }
+    },
+    {
+      "id": "q08",
+      "question": "砌墙计分时，水平或垂直相连的磁砖怎么算分？",
+      "should_refuse": false,
+      "predicted_refuse": false,
+      "best_score": 0.7061,
+      "hit5": true,
+      "top1_page_ok": true,
+      "top1": {
+        "section_path": "計分",
+        "page_start": 4,
+        "page_end": 4
+      }
+    },
+    {
+      "id": "q09",
+      "question": "游戏在什么情况下立即结束？",
+      "should_refuse": false,
+      "predicted_refuse": false,
+      "best_score": 0.5993,
+      "hit5": true,
+      "top1_page_ok": false,
+      "top1": {
+        "section_path": "遊戲目標",
+        "page_start": 2,
+        "page_end": 2
+      }
+    },
+    {
+      "id": "q10",
+      "question": "游戏结束后的额外得分怎么计算？",
+      "should_refuse": false,
+      "predicted_refuse": false,
+      "best_score": 0.6244,
+      "hit5": true,
+      "top1_page_ok": true,
+      "top1": {
+        "section_path": "遊戲結束",
+        "page_start": 5,
+        "page_end": 5
+      }
+    },
+    {
+      "id": "q11",
+      "question": "灰色图板的变体规则有什么不同？",
+      "should_refuse": false,
+      "predicted_refuse": false,
+      "best_score": 0.4277,
+      "hit5": true,
+      "top1_page_ok": true,
+      "top1": {
+        "section_path": "遊戲結束 > 變體規則",
+        "page_start": 5,
+        "page_end": 5
+      }
+    },
+    {
+      "id": "q12",
+      "question": "今天北京的天气怎么样？",
+      "should_refuse": true,
+      "predicted_refuse": true,
+      "best_score": 0.2227,
+      "hit5": null,
+      "top1_page_ok": null,
+      "top1": {
+        "section_path": "計分",
+        "page_start": 4,
+        "page_end": 4
+      }
+    },
+    {
+      "id": "q13",
+      "question": "这款桌游的电子版在哪里购买？",
+      "should_refuse": true,
+      "predicted_refuse": false,
+      "best_score": 0.4256,
+      "hit5": null,
+      "top1_page_ok": null,
+      "top1": {
+        "section_path": "遊戲結束 > 變體規則",
+        "page_start": 5,
+        "page_end": 5
+      }
+    }
+  ]
+}

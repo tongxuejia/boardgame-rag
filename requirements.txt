@@ -1,0 +1,21 @@
+# 运行时依赖
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.32,<1.0
+python-multipart>=0.0.12
+pydantic>=2.9
+pydantic-settings>=2.6
+qdrant-client>=1.12
+sentence-transformers>=3.3
+PyMuPDF>=1.24
+openai>=1.55
+
+# 扫描件版面解析（CPU）
+# paddlepaddle 3.3.x 在 Windows CPU 上会触发 oneDNN PIR 属性转换错误，锁定 3.2.x。
+paddlepaddle>=3.2,<3.3
+paddleocr>=3.0,<4.0
+paddlex[ocr]>=3.8,<3.9
+
+# 开发与测试
+pytest>=8.3
+pytest-asyncio>=0.24
+httpx>=0.28

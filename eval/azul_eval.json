@@ -1,0 +1,93 @@
+[
+  {
+    "id": "q01",
+    "question": "2 位玩家时放置几个工厂展示板块？",
+    "reference_answer": "放置 5 个工厂展示板块。",
+    "evidence_pages": [1],
+    "should_refuse": false
+  },
+  {
+    "id": "q02",
+    "question": "游戏开始时由谁拿取起始玩家标记？",
+    "reference_answer": "近期内造访过葡萄牙的玩家。",
+    "evidence_pages": [1],
+    "should_refuse": false
+  },
+  {
+    "id": "q03",
+    "question": "每一轮由哪三个阶段组成？",
+    "reference_answer": "A. 工厂提供磁砖、B. 磁砖砌墙、C. 准备下一轮。",
+    "evidence_pages": [2],
+    "should_refuse": false
+  },
+  {
+    "id": "q04",
+    "question": "从工厂展示板拿取磁砖时，剩余磁砖怎么处理？",
+    "reference_answer": "将剩余磁砖从该工厂移到桌面中央。",
+    "evidence_pages": [2],
+    "should_refuse": false
+  },
+  {
+    "id": "q05",
+    "question": "花纹列上已经有磁砖时，还能添加其他颜色的磁砖吗？",
+    "reference_answer": "不能，只能继续添加相同颜色的磁砖。",
+    "evidence_pages": [2],
+    "should_refuse": false
+  },
+  {
+    "id": "q06",
+    "question": "磁砖砌墙阶段如何把花纹列上的磁砖移到墙上？",
+    "reference_answer": "由上到下检查每条完整花纹列，把最右边的磁砖移到墙上对应颜色位置并立刻计分。",
+    "evidence_pages": [3],
+    "should_refuse": false
+  },
+  {
+    "id": "q07",
+    "question": "地板列上的磁砖如何扣分？",
+    "reference_answer": "按地板列格子上的数字扣除对应分数，最低不会低于 0 分。",
+    "evidence_pages": [4],
+    "should_refuse": false
+  },
+  {
+    "id": "q08",
+    "question": "砌墙计分时，水平或垂直相连的磁砖怎么算分？",
+    "reference_answer": "统计与新磁砖水平/垂直相连的磁砖数量（含新磁砖），分别获得对应分数。",
+    "evidence_pages": [4],
+    "should_refuse": false
+  },
+  {
+    "id": "q09",
+    "question": "游戏在什么情况下立即结束？",
+    "reference_answer": "砌墙阶段结束后，至少一位玩家完成一条水平连续的 5 个磁砖。",
+    "evidence_pages": [5],
+    "should_refuse": false
+  },
+  {
+    "id": "q10",
+    "question": "游戏结束后的额外得分怎么计算？",
+    "reference_answer": "每条完成的水平列 2 分，每条完成的垂直行 7 分，每种颜色放满 5 个 10 分。",
+    "evidence_pages": [5],
+    "should_refuse": false
+  },
+  {
+    "id": "q11",
+    "question": "灰色图板的变体规则有什么不同？",
+    "reference_answer": "砌墙时可放在对应行的任意位置，但每列垂直行中不能有相同颜色的磁砖。",
+    "evidence_pages": [5],
+    "should_refuse": false
+  },
+  {
+    "id": "q12",
+    "question": "今天北京的天气怎么样？",
+    "reference_answer": "资料库中没有相关规则，应拒答。",
+    "evidence_pages": [],
+    "should_refuse": true
+  },
+  {
+    "id": "q13",
+    "question": "这款桌游的电子版在哪里购买？",
+    "reference_answer": "资料库中没有相关规则，应拒答。",
+    "evidence_pages": [],
+    "should_refuse": true
+  }
+]

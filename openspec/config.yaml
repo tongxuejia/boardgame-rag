@@ -4,6 +4,8 @@ context: |
   Language: zh-CN
   All artifacts must be written in zh-CN.
   Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+  开始新 change 前，先读 openspec/backlog.md；在 proposal 中引用本次要解决的 backlog 条目，
+  change 完成或归档后回到 backlog 更新条目状态。
 
 # Per-artifact rules (optional)
 # Add custom rules for specific artifacts.
