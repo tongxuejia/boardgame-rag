@@ -124,6 +124,19 @@ def test_sources_come_from_chunk_metadata_not_model_text(tmp_path: Path) -> None
     assert source["sources"][0]["page_end"] == 13
 
 
+def test_source_events_carry_game_id(tmp_path: Path) -> None:
+    """game 事件与每条来源都必须带上本次游戏标识。"""
+    services = make_services(tmp_path, llm=FakeLLM(deltas=["由庄家开始。"]))
+    game = default_game(services)
+    services.retriever = FakeRetriever([_chunk(game_id=game.game_id)])
+    with TestClient(create_app(services.settings, services)) as client:
+        response = client.post("/api/query", json={"question": "谁先开始？"})
+    events = _events(response.text)
+    assert events[0] == ("game", {"game_id": game.game_id, "name": game.name})
+    source = next(data for name, data in events if name == "source")
+    assert {item["game_id"] for item in source["sources"]} == {game.game_id}
+
+
 def test_llm_refusal_answer_suppresses_sources(tmp_path: Path) -> None:
     llm = FakeLLM(deltas=["资料库中没有找到相关规则，", "无法回答这个问题。"])
     client, _ = _client(tmp_path, [_chunk()], llm=llm)
