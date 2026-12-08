@@ -80,7 +80,7 @@
 3. `Retriever.retrieve` 签名改为 `retrieve(query, limit, *, game_id)`；`QdrantRetriever` 不再在构造时绑定游戏。
 4. 其余拒答、流式生成、来源拼装保持不变；`source` 事件中的每条来源继续带 `game_id`。
 
-`game_selection_required` 用业务事件而非 HTTP 错误，保持流式接口形态一致，网页可直接在同一问题下重发并携带所选 `game_id`。显式 `game_id` 不存在属于请求错误：在建立 SSE 流之前返回 HTTP 404 `GAME_NOT_FOUND`，不发送任何流事件。
+`game_selection_required` 用业务事件而非 HTTP 错误，保持流式接口形态一致，网页可直接在同一问题下重发并携带所选 `game_id`。显式 `game_id` 不存在属于请求错误：在建立 SSE 流之前返回 HTTP 404 `GAME_NOT_FOUND`，不发送任何流事件（状态码口径见下文「错误码与 HTTP 状态码约定」）。
 
 ### D6. 网页保持单输入框，候选选择作为一次性兜底
 
@@ -97,7 +97,7 @@
 | --- | --- |
 | `POST /api/uploads` | 新增 `game_id` / `game_name` 表单字段；响应增加 `game_id`、`document_id` |
 | `GET /api/tasks/{task_id}` | 增加 `document_id` |
-| `POST /api/query` | 请求增加可选 `game_id`；SSE 增加 `game`、`game_selection_required` 事件 |
+| `POST /api/query` | 请求增加可选 `game_id`；SSE 增加 `game`、`game_selection_required` 事件；显式 `game_id` 不存在时在建立流前返回 404 `GAME_NOT_FOUND` |
 | `GET /api/games` | 新增，返回游戏及别名、资料数 |
 | `POST /api/games` | 新增，按名称复用或创建游戏，接受可选初始别名；名称命中已有别名时复用已有游戏，响应含 `created` |
 | `POST /api/games/{game_id}/aliases` | 新增，补充别名并校验名称/别名冲突 |
@@ -106,6 +106,15 @@
 | `DELETE /api/documents/{document_id}` | 新增，删除资料及其切块 |
 
 新增错误码：`GAME_NOT_FOUND`、`GAME_REQUIRED`、`ALIAS_CONFLICT`、`ALIAS_NOT_FOUND`、`DOCUMENT_NOT_FOUND`。
+
+### 错误码与 HTTP 状态码约定
+
+- 被引用资源不存在统一返回 HTTP 404：`GAME_NOT_FOUND`、`DOCUMENT_NOT_FOUND`、`ALIAS_NOT_FOUND`、`TASK_NOT_FOUND`。
+- 请求参数本身不合法返回 HTTP 400：`GAME_REQUIRED`、`ALIAS_CONFLICT`、`INVALID_PARAMETER`、`INVALID_FILE_TYPE`。
+- 文件超过大小上限返回 HTTP 413：`FILE_TOO_LARGE`。
+- 流式回答开始后的错误不再改变 HTTP 状态码，改用 SSE `error` 事件携带错误码；无法确定游戏时使用 `game_selection_required` 业务事件。
+
+本文件早期版本与 `tasks.md` 3.2 曾把查询接口的 `GAME_NOT_FOUND` 定为 HTTP 400。实现与测试统一采用 404，并以此处为准：同一个业务错误码不应因入口不同而返回不同状态码，上传、资料、别名、任务等接口表达“资源不存在”都用 404，查询接口保持一致便于客户端统一处理。该调整只涉及状态码，不改变错误码与业务语义。
 
 ## Risks / Trade-offs
 
