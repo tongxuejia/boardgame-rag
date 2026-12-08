@@ -64,6 +64,19 @@ def test_add_and_delete_alias(repo: GameRepository) -> None:
     assert excinfo.value.code == ErrorCode.ALIAS_NOT_FOUND
 
 
+def test_deleted_alias_no_longer_identifies_game(repo: GameRepository) -> None:
+    catan = repo.create_game("卡坦岛", ["Catan"]).game
+    repo.create_game("富饶之城")
+    assert repo.resolve("Catan 怎么玩").game.game_id == catan.game_id
+
+    repo.delete_alias(catan.game_id, "Catan")
+    resolution = repo.resolve("Catan 怎么玩")
+    assert resolution.status == "ambiguous"
+    assert {game.game_id for game in resolution.candidates} == {
+        game.game_id for game in repo.list_games()
+    }
+
+
 def test_resolve_same_game_multiple_aliases(repo: GameRepository) -> None:
     catan = repo.create_game("卡坦岛", ["Catan", "卡坦"]).game
     repo.create_game("富饶之城")
@@ -238,6 +251,34 @@ def test_delete_document_removes_only_its_chunks(client, services) -> None:
     missing = client.delete(f"/api/documents/{removed.document_id}")
     assert missing.status_code == 404
     assert missing.json()["code"] == ErrorCode.DOCUMENT_NOT_FOUND.value
+
+
+def test_document_list_exposes_metadata_and_excludes_other_games(client, services) -> None:
+    game = default_game(services)
+    other = services.games.create_game("另一款桌游").game
+    services.games.upsert_document(
+        document_id="d1",
+        game_id=game.game_id,
+        checksum="c1",
+        original_name="base.pdf",
+        source_file="origins/c1.pdf",
+        chunk_count=3,
+    )
+    services.games.upsert_document(
+        document_id="d2",
+        game_id=other.game_id,
+        checksum="c2",
+        original_name="other.pdf",
+        source_file="origins/c2.pdf",
+        chunk_count=1,
+    )
+
+    listed = client.get(f"/api/games/{game.game_id}/documents").json()["documents"]
+    assert [document["document_id"] for document in listed] == ["d1"]
+    document = listed[0]
+    assert document["original_name"] == "base.pdf"
+    assert document["checksum"] == "c1"
+    assert document["created_at"]
 
 
 def test_documents_of_unknown_game_returns_404(client) -> None:

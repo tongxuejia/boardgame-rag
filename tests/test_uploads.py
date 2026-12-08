@@ -135,6 +135,10 @@ def test_second_document_accumulates_in_same_game(client, services) -> None:
         second["document_id"],
     }
 
+    hits = services.retriever.retrieve("规则", 5, game_id=game.game_id)
+    chunks = [chunk for route in hits.routes.values() for chunk in route]
+    assert {chunk.checksum for chunk in chunks} == {first["checksum"], second["checksum"]}
+
 
 def test_same_file_to_two_games_is_isolated(client, services) -> None:
     first_game = default_game(services)
@@ -150,6 +154,10 @@ def test_same_file_to_two_games_is_isolated(client, services) -> None:
     assert services.store.count_matching(game_id=first_game.game_id) == 1
     assert services.store.count_matching(game_id=second_game.game_id) == 1
     assert services.store.count() == 2
+    assert [
+        document.document_id
+        for document in services.games.list_documents(first_game.game_id)
+    ] == [first["document_id"]]
 
 
 def test_failed_task_reports_error_code(client, services) -> None:

@@ -134,7 +134,10 @@ def test_source_events_carry_game_id(tmp_path: Path) -> None:
     events = _events(response.text)
     assert events[0] == ("game", {"game_id": game.game_id, "name": game.name})
     source = next(data for name, data in events if name == "source")
-    assert {item["game_id"] for item in source["sources"]} == {game.game_id}
+    item = source["sources"][0]
+    assert item["game_id"] == game.game_id
+    assert item["section_path"] == "第一章 游戏准备 > 1.1 起始玩家"
+    assert item["source_file"] == "origins/sample.pdf"
 
 
 def test_llm_refusal_answer_suppresses_sources(tmp_path: Path) -> None:
@@ -282,10 +285,25 @@ def test_explicit_unknown_game_returns_404(tmp_path: Path) -> None:
 def test_explicit_game_skips_text_resolution(tmp_path: Path) -> None:
     client, services = _client(tmp_path, [_chunk()])
     second = services.games.create_game("卡坦岛").game
+    services.retriever = FakeRetriever([_chunk(game_id=second.game_id)])
     with client:
         response = client.post(
             "/api/query", json={"question": "测试游戏里谁先开始？", "game_id": second.game_id}
         )
     events = _events(response.text)
     assert events[0][1] == {"game_id": second.game_id, "name": "卡坦岛"}
-    assert any(name == "source" for name, _ in events)
+    source = next(data for name, data in events if name == "source")
+    assert {item["game_id"] for item in source["sources"]} == {second.game_id}
+
+
+def test_ambiguous_game_does_not_call_retrieval(tmp_path: Path) -> None:
+    class ExplodingRetriever:
+        def retrieve(self, query, limit, *, game_id):
+            raise AssertionError("无法确定游戏时不应调用检索")
+
+    services = make_services(tmp_path, retriever=ExplodingRetriever())
+    services.games.create_game("卡坦岛")
+    with TestClient(create_app(services.settings, services)) as client:
+        response = client.post("/api/query", json={"question": "起始玩家怎么确定？"})
+    events = _events(response.text)
+    assert [name for name, _ in events] == ["game_selection_required", "done"]
