@@ -17,4 +17,5 @@ operations:
   apply:
     guidance:
       - 交付流程以仓库根目录 AGENTS.md 的「交付流程」一节为准
-      - 完成实现后运行 openspec-scenario-verify，未实际运行 pytest 与 openspec validate 时不得勾选任务
+      - 实现前先用 openspec-scenario-verify 的阶段 A 写测试并确认红灯，再写实现
+      - 完成实现后运行 openspec-scenario-verify 的阶段 B，未实际运行 pytest 与 openspec validate 时不得勾选任务
