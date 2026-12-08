@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import re
 import shutil
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -16,6 +17,19 @@ from app.storage.qdrant_store import QdrantStore
 from app.tasks_repo import TaskRecord, TaskRepository
 
 logger = logging.getLogger("app.ingestion")
+
+# 匹配引号包裹的绝对路径、裸写的盘符路径与 POSIX 绝对路径，用于对外信息脱敏。
+_ABSOLUTE_PATH = re.compile(
+    r"""(['"])(?:[A-Za-z]:[\\/]|\\\\|/)[^'"]*\1"""
+    r"""|(?:[A-Za-z]:[\\/]|\\\\)[^\s'\"]*"""
+    r"""|/(?:[^\s'\"]+/)+[^\s'\"]+"""
+)
+
+
+def _public_message(message: str) -> str:
+    """对外错误信息抹掉本机绝对路径；完整异常仍写入日志。"""
+    cleaned = _ABSOLUTE_PATH.sub("<文件>", message).strip()
+    return cleaned or "处理失败"
 
 
 class IngestionService:
@@ -103,6 +117,7 @@ class IngestionService:
         except IngestionError as exc:
             logger.error(
                 "task_failed",
+                exc_info=exc,
                 extra={
                     "event": "task_failed",
                     "task_id": task_id,
@@ -114,7 +129,7 @@ class IngestionService:
                 status="failed",
                 progress=100,
                 error_code=exc.code.value,
-                error_message=exc.message,
+                error_message=_public_message(exc.message),
             )
         except Exception as exc:  # noqa: BLE001
             logger.exception(
@@ -130,7 +145,7 @@ class IngestionService:
                 status="failed",
                 progress=100,
                 error_code=ErrorCode.INTERNAL_ERROR.value,
-                error_message=f"{type(exc).__name__}: {exc}",
+                error_message=f"{type(exc).__name__}: {_public_message(str(exc))}",
             )
 
     def _archive(self, record: TaskRecord) -> tuple[Path, str]:

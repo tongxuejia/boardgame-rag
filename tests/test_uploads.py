@@ -174,6 +174,26 @@ def test_failed_task_reports_error_code(client, services) -> None:
     assert services.store.count() == 0
 
 
+def test_failed_message_does_not_leak_local_paths(client, services, tmp_path) -> None:
+    game = default_game(services)
+    leaked = tmp_path / "origins" / "broken.png"
+    services.ingestion._indexer = FakeIndexer(
+        services.store,
+        fail=IngestionError(
+            ErrorCode.EXTRACT_FAILED,
+            f"无法读取图片: cannot identify image file '{leaked}'",
+        ),
+    )
+    body = _upload(client, "rules.pdf", _pdf_bytes(), game_id=game.game_id).json()
+    task = _wait_for_status(client, body["task_id"])
+
+    assert task["status"] == "failed"
+    assert task["error_code"] == ErrorCode.EXTRACT_FAILED.value
+    assert "无法读取图片" in task["error_message"]
+    assert "<文件>" in task["error_message"]
+    assert str(tmp_path) not in task["error_message"]
+
+
 def test_startup_marks_interrupted_tasks_failed(tmp_path: Path) -> None:
     settings = make_settings(data_dir=tmp_path / "data")
     settings.data_dir.mkdir(parents=True)

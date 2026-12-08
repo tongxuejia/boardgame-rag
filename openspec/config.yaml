@@ -7,24 +7,14 @@ context: |
   开始新 change 前，先读 openspec/backlog.md；在 proposal 中引用本次要解决的 backlog 条目，
   change 完成或归档后回到 backlog 更新条目状态。
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always state what is out of scope
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
+# Per-artifact rules
+rules:
+  tasks:
+    - 每项任务写明可执行的验收方式（测试函数名或命令）
 
-# Per-operation guidance (optional)
-# Add advisory guidance for how apply and archive work should be conducted.
-# This is separate from artifact rules above.
-# Example:
-#   operations:
-#     apply:
-#       guidance:
-#         - Keep test summaries concise
-#     archive:
-#       guidance:
-#         - Summarize the archive outcome before finishing
+# Per-operation guidance
+operations:
+  apply:
+    guidance:
+      - 交付流程以仓库根目录 AGENTS.md 的「交付流程」一节为准
+      - 完成实现后运行 openspec-scenario-verify，未实际运行 pytest 与 openspec validate 时不得勾选任务

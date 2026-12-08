@@ -12,3 +12,13 @@
 - 代码通过 `MODEL_ROOT` 拼接模型路径，不得硬编码绝对路径。
 - Python 依赖安装在项目内 `.venv`，不污染系统 Python。
 - 运行数据（Qdrant、SQLite、归档原图）放在项目内 `data/`。
+
+## 交付流程
+
+所有 change 与直接改动都遵循以下流程，细节以本节为准：
+
+- 规格先行：`openspec validate "<change>" --strict` 通过后再写代码。
+- 实现完成后用 `openspec-scenario-verify` 生成 `verification.md`，只补 `gap`。
+- 必须实际运行并记录命令输出：全量 `pytest`、`openspec validate --strict`、改前端时 `node --check web/app.js`。
+- `tasks.md` 的 `[x]` 只能在有对应测试或命令输出后勾选；没有证据保持未勾。
+- 浏览器截图等证据存到 `openspec/changes/<change>/evidence/` 并提交，不能只写「已截图」。

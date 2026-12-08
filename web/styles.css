@@ -141,6 +141,7 @@ textarea:focus { outline: 2px solid rgba(31, 107, 87, 0.3); border-color: var(--
   border-radius: 10px;
   font-size: 14px;
   line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 
 .alert--error { background: #faeeec; border: 1px solid #eccfc9; color: var(--danger); }
