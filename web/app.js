@@ -150,18 +150,18 @@ function renderDocuments(game, documents) {
     item.textContent = "还没有入库的资料。";
     el.documentList.appendChild(item);
   }
-  documents.forEach((document) => {
+  documents.forEach((doc) => {
     const item = document.createElement("li");
     item.className = "document";
 
     const info = document.createElement("div");
     info.className = "document__info";
     const name = document.createElement("strong");
-    name.textContent = document.original_name;
+    name.textContent = doc.original_name;
     const meta = document.createElement("div");
     meta.className = "muted";
-    const created = document.created_at ? new Date(document.created_at).toLocaleString() : "";
-    meta.textContent = `${document.chunk_count} 个切块 · 校验和 ${document.checksum.slice(0, 12)}…${created ? ` · ${created}` : ""}`;
+    const created = doc.created_at ? new Date(doc.created_at).toLocaleString() : "";
+    meta.textContent = `${doc.chunk_count} 个切块 · 校验和 ${doc.checksum.slice(0, 12)}…${created ? ` · ${created}` : ""}`;
     info.appendChild(name);
     info.appendChild(meta);
 
@@ -169,7 +169,7 @@ function renderDocuments(game, documents) {
     remove.type = "button";
     remove.className = "button button--danger button--small";
     remove.textContent = "删除";
-    remove.addEventListener("click", () => deleteDocument(game, document));
+    remove.addEventListener("click", () => deleteDocument(game, doc));
 
     item.appendChild(info);
     item.appendChild(remove);

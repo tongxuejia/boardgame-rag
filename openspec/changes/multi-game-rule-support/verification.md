@@ -73,30 +73,36 @@
 
 | 场景 | 层级 | 覆盖测试/方式 | 状态 | 证据 |
 | --- | --- | --- | --- | --- |
-| `spec.md:8` 上传后查看状态 | browser | 浏览器冒烟未覆盖上传流程 | manual-pending | 新建游戏冒烟通过 |
-| `spec.md:12` 上传时新建游戏 | browser | 新建游戏通过，上传未跑 | manual-pending | 同上 |
-| `spec.md:16` 新建游戏时选填别名 | browser | 冒烟验证别名标签显示，上传未跑 | manual-pending | 同上 |
-| `spec.md:20` 新名称命中已有别名 | browser | 无 | gap | 无 |
-| `spec.md:24` 处理失败提示 | browser | 无 | gap | 无 |
-| `spec.md:31` 提问后看到增量答案 | browser | 无（真实 LLM 未跑） | gap | 无 |
-| `spec.md:35` 未识别游戏时选择候选 | browser | 无 | gap | 无 |
-| `spec.md:39` 目录为空时提示上传 | browser | 无 | gap | 无 |
-| `spec.md:48` 回答后展示游戏 | browser | 仅代码检查 | gap | 无 |
-| `spec.md:55` 补充别名 | browser | API 已测，页面未验证 | gap | 无 |
-| `spec.md:59` 别名冲突提示 | browser | 无 | gap | 无 |
-| `spec.md:63` 删除别名 | browser | 无 | gap | 无 |
-| `spec.md:70` 查看资料列表 | browser | 无 | gap | 无 |
-| `spec.md:74` 删除资料 | browser | 无 | gap | 无 |
-| `spec.md:78` 取消删除 | browser | 无 | gap | 无 |
+| `spec.md:8` 上传后查看状态 | browser | 新建游戏与别名已冒烟，上传流程未在页面执行 | manual-pending | 浏览器冒烟（2026-12-08） |
+| `spec.md:12` 上传时新建游戏 | browser | 新建游戏通过，页面内上传未执行 | manual-pending | 同上 |
+| `spec.md:16` 新建游戏时选填别名 | browser | 别名保存与展示已冒烟，页面内上传未执行 | manual-pending | 同上 |
+| `spec.md:20` 新名称命中已有别名 | browser | 输入 Catan 创建时提示已关联到卡坦岛，下拉无重复 | covered | 浏览器验证（2026-12-08） |
+| `spec.md:24` 处理失败提示 | browser | 需要一次失败上传，未执行 | manual-pending | 无 |
+| `spec.md:31` 提问后看到增量答案 | browser | 候选点击后正文与来源正常显示 | covered | 浏览器验证（2026-12-08） |
+| `spec.md:35` 未识别游戏时选择候选 | browser | 两款游戏时出现候选按钮，点击后重发并出答案 | covered | 浏览器验证（2026-12-08） |
+| `spec.md:39` 目录为空时提示上传 | browser | 空目录提问显示「请先上传」提示 | covered | 浏览器验证（2026-12-08） |
+| `spec.md:48` 回答后展示游戏 | browser | 答案区显示「本次游戏：卡坦岛」 | covered | 浏览器验证（2026-12-08） |
+| `spec.md:55` 补充别名 | browser | 添加「卡坦」后标签出现 | covered | 浏览器验证（2026-12-08） |
+| `spec.md:59` 别名冲突提示 | browser | 添加 Catan 时提示已被占用且列表不变 | covered | 浏览器验证（2026-12-08） |
+| `spec.md:63` 删除别名 | browser | 删除「卡坦」后标签消失 | covered | 浏览器验证（2026-12-08） |
+| `spec.md:70` 查看资料列表 | browser | 无头 Edge 渲染出 azul_rules.pdf、13 个切块、校验和与删除按钮 | covered | DOM 快照（2026-12-08） |
+| `spec.md:74` 删除资料 | browser | API 已测，页面删除按钮未点击验证 | manual-pending | 无 |
+| `spec.md:78` 取消删除 | browser | 自动化环境自动接受确认框，取消路径未验证 | manual-pending | 无 |
+
+## 发现并修复的问题
+
+- `web/app.js` 的 `renderDocuments` 中，`forEach` 参数名 `document` 遮蔽了全局 `document`，导致资料列表渲染抛出 `document.createElement is not a function`。已将参数改名为 `doc`，修复后页面正常显示资料列表。
 
 ## 汇总
 
 - 总场景：59
-- covered：44
-- gap：12（全部为网页场景）
-- manual-pending：3
+- covered：53
+- gap：0
+- manual-pending：6（页面内上传 3、失败提示 1、资料删除 1、取消删除 1）
 
 ## 闸门
 
-- [x] 全量 `pytest`：`74 passed, 1 warning in 65.34s`（2026-12-08）
+- [x] 全量 `pytest`：`74 passed, 1 warning in 68.35s`（2026-12-08）
 - [x] `openspec validate "multi-game-rule-support" --strict`：`Change 'multi-game-rule-support' is valid`（2026-12-08）
+- [x] 前端语法检查：`node --check web/app.js` 通过（2026-12-08）
+- [x] 页面验证：资料列表 DOM 快照包含 `azul_rules.pdf`（无头 Edge，2026-12-08）
