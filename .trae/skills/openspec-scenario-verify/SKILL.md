@@ -1,6 +1,6 @@
 ---
 name: openspec-scenario-verify
-description: Map OpenSpec spec scenarios to tests and fill gaps. Use when implementing or verifying a change, adding tests, or checking tasks. Do not use for general code review.
+description: Map OpenSpec spec scenarios to tests and fill gaps. Use when implementing or verifying a change, adding tests, or checking tasks. 当需要把 spec 场景落成测试、补齐覆盖、核对 tasks 完成情况时使用。Do not use for general code review.
 ---
 
 # OpenSpec 场景验收
