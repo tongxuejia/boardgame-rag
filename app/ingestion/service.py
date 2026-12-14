@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import logging
 import re
 import shutil
@@ -62,36 +63,34 @@ class IngestionService:
             "task_started",
             extra={"event": "task_started", "task_id": task_id, "checksum": record.checksum},
         )
+        archived: Path | None = None
         try:
             self._tasks.update(task_id, status="processing", progress=10)
-            archived, source_file = self._archive(record)
-            logger.info(
-                "document_archived",
-                extra={"event": "document_archived", "task_id": task_id},
-            )
-            self._tasks.update(task_id, status="processing", progress=30)
-
             document_id = record.document_id or document_id_for(
                 record.game_id, record.checksum
             )
 
-            if self._store.count_matching(game_id=record.game_id, checksum=record.checksum) > 0:
-                self._games.upsert_document(
-                    document_id=document_id,
-                    game_id=record.game_id,
-                    checksum=record.checksum,
-                    original_name=record.original_name,
-                    source_file=source_file,
-                    chunk_count=self._store.count_matching(
-                        game_id=record.game_id, checksum=record.checksum
-                    ),
+            if (
+                self._store.count_matching(
+                    game_id=record.game_id, checksum=record.checksum
                 )
+                > 0
+            ):
+                self._tasks.mark_duplicate(task_id)
+                self._discard_task_files(record)
                 logger.info(
                     "task_skipped_duplicate",
                     extra={"event": "task_skipped_duplicate", "task_id": task_id},
                 )
                 self._tasks.update(task_id, status="success", progress=100)
                 return
+
+            archived, source_file = self._archive(record)
+            logger.info(
+                "document_archived",
+                extra={"event": "document_archived", "task_id": task_id},
+            )
+            self._tasks.update(task_id, status="processing", progress=30)
 
             chunks = self._indexer.build(archived, record.checksum, record.game_id)
             if not chunks:
@@ -124,6 +123,7 @@ class IngestionService:
                     "error_code": exc.code.value,
                 },
             )
+            self._cleanup_task_files(record, archived)
             self._tasks.update(
                 task_id,
                 status="failed",
@@ -140,6 +140,7 @@ class IngestionService:
                     "error_code": ErrorCode.INTERNAL_ERROR.value,
                 },
             )
+            self._cleanup_task_files(record, archived)
             self._tasks.update(
                 task_id,
                 status="failed",
@@ -154,11 +155,70 @@ class IngestionService:
         temp = Path(record.temp_path)
         if not temp.exists():
             raise IngestionError(ErrorCode.UPLOAD_FAILED, "上传文件已丢失，请重新上传")
-        suffix = Path(record.original_name).suffix.lower()
-        target = self._settings.origins_dir / f"{record.checksum}{suffix}"
-        self._settings.origins_dir.mkdir(parents=True, exist_ok=True)
+        suffix = temp.suffix.lower()
+        game_dir = self._settings.origins_dir / record.game_id
+        game_dir.mkdir(parents=True, exist_ok=True)
+        target = game_dir / f"{record.checksum}{suffix}"
         if target.exists():
-            temp.unlink(missing_ok=True)
-        else:
-            shutil.move(str(temp), str(target))
-        return target, f"origins/{target.name}"
+            target.unlink()
+        shutil.move(str(temp), str(target))
+        source_file = f"origins/{record.game_id}/{record.checksum}{suffix}"
+        if record.originals_dir:
+            self._archive_originals(Path(record.originals_dir), game_dir, record.checksum)
+        return target, source_file
+
+    def _archive_originals(self, staging: Path, game_dir: Path, checksum: str) -> None:
+        """把暂存原图按最终页序归档到 origins/{game_id}/{checksum}/ 并写 manifest。"""
+        if not staging.exists():
+            return
+        manifest_path = staging / "manifest.json"
+        entries: list[dict] = []
+        if manifest_path.exists():
+            try:
+                entries = json.loads(manifest_path.read_text(encoding="utf-8")).get(
+                    "files", []
+                )
+            except (ValueError, OSError):
+                entries = []
+        dest = game_dir / checksum
+        if dest.exists():
+            shutil.rmtree(dest)
+        dest.mkdir(parents=True, exist_ok=True)
+        for entry in entries:
+            source = staging / str(entry.get("stored", ""))
+            if not source.exists():
+                continue
+            archived_name = f"{int(entry.get('page', 0)):04d}{source.suffix.lower()}"
+            shutil.move(str(source), str(dest / archived_name))
+            entry["archived"] = archived_name
+        (dest / "manifest.json").write_text(
+            json.dumps({"checksum": checksum, "files": entries}, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+        shutil.rmtree(staging, ignore_errors=True)
+
+    def _discard_task_files(self, record: TaskRecord) -> None:
+        """重复命中时删除本次临时合并 PDF 与暂存，不动已有归档。"""
+        if record.temp_path:
+            Path(record.temp_path).unlink(missing_ok=True)
+        if record.originals_dir:
+            shutil.rmtree(record.originals_dir, ignore_errors=True)
+
+    def _cleanup_task_files(
+        self, record: TaskRecord, archived: Path | None = None
+    ) -> None:
+        """任务未写入切块时清理归档与暂存，避免旧页序被后续上传复用。"""
+        if (
+            self._store.count_matching(game_id=record.game_id, checksum=record.checksum)
+            > 0
+        ):
+            return
+        if record.temp_path:
+            Path(record.temp_path).unlink(missing_ok=True)
+        if archived is not None:
+            archived.unlink(missing_ok=True)
+        originals = self._settings.origins_dir / record.game_id / record.checksum
+        if originals.exists():
+            shutil.rmtree(originals, ignore_errors=True)
+        if record.originals_dir:
+            shutil.rmtree(record.originals_dir, ignore_errors=True)

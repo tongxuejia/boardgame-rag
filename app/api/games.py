@@ -2,13 +2,20 @@
 
 from __future__ import annotations
 
+import logging
+import shutil
+
 from fastapi import APIRouter, Request
 from pydantic import BaseModel, Field
 
 from app.errors import AppError, ErrorCode
 from app.games import DocumentRecord, Game
+from app.services import Services
 
 router = APIRouter(prefix="/api", tags=["游戏与资料"])
+logger = logging.getLogger("app.games")
+
+ARCHIVE_SUFFIXES = (".pdf", ".png", ".jpg", ".jpeg")
 
 
 class GameCreateRequest(BaseModel):
@@ -75,6 +82,41 @@ def list_documents(request: Request, game_id: str) -> dict[str, object]:
     return {"documents": [_document_payload(document) for document in documents]}
 
 
+def _remove_document_archives(services: Services, document: DocumentRecord) -> None:
+    """删除该游戏归档；旧版共享归档按引用计数决定是否删除。失败只记日志。"""
+    origins = services.settings.origins_dir
+    game_dir = origins / document.game_id
+
+    for suffix in ARCHIVE_SUFFIXES:
+        try:
+            (game_dir / f"{document.checksum}{suffix}").unlink(missing_ok=True)
+        except OSError:
+            logger.warning(
+                "archive_removal_failed",
+                extra={
+                    "event": "archive_removal_failed",
+                    "game_id": document.game_id,
+                    "checksum": document.checksum,
+                },
+            )
+    shutil.rmtree(game_dir / document.checksum, ignore_errors=True)
+
+    if services.games.count_documents_by_checksum(document.checksum) > 0:
+        return
+    for suffix in ARCHIVE_SUFFIXES:
+        try:
+            (origins / f"{document.checksum}{suffix}").unlink(missing_ok=True)
+        except OSError:
+            logger.warning(
+                "legacy_archive_removal_failed",
+                extra={
+                    "event": "legacy_archive_removal_failed",
+                    "checksum": document.checksum,
+                },
+            )
+    shutil.rmtree(origins / document.checksum, ignore_errors=True)
+
+
 @router.delete("/documents/{document_id}", status_code=204)
 def delete_document(request: Request, document_id: str) -> None:
     services = request.app.state.services
@@ -83,3 +125,4 @@ def delete_document(request: Request, document_id: str) -> None:
         raise AppError(ErrorCode.DOCUMENT_NOT_FOUND, "资料不存在", status_code=404)
     services.store.delete_by_game_checksum(document.game_id, document.checksum)
     services.games.delete_document(document_id)
+    _remove_document_archives(services, document)

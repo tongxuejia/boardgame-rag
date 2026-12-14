@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from typing import Callable
@@ -10,8 +11,14 @@ from app.config import Settings
 from app.embedding import LocalEmbedder
 from app.games import GameRepository
 from app.ingestion.indexer import DocumentIndexer
+from app.ingestion.precheck import (
+    PageNumberReader,
+    PaddleOcrEngine,
+    PaddlePageNumberReader,
+)
 from app.ingestion.service import IngestionService
 from app.llm import LLM, OpenAICompatibleLLM
+from app.pending_repo import PendingUploadRepository
 from app.retrieval.base import Embedder, Retriever
 from app.retrieval.qdrant_retriever import QdrantRetriever
 from app.storage.qdrant_store import QdrantStore
@@ -29,6 +36,8 @@ class Services:
     llm: LLM
     ingestion: IngestionService
     executor: ThreadPoolExecutor
+    page_number_reader: PageNumberReader
+    pending: PendingUploadRepository
 
     def shutdown(self) -> None:
         self.executor.shutdown(wait=False)
@@ -63,6 +72,13 @@ def build_services(settings: Settings, *, embedder_factory: Callable[[Settings],
     )
     indexer = DocumentIndexer(settings, store, embedder)
     ingestion = IngestionService(settings, tasks, store, indexer, executor, games)
+    pending = PendingUploadRepository(settings.sqlite_path)
+    page_number_reader = PaddlePageNumberReader(
+        lambda: PaddleOcrEngine(settings.pdx_cache_home)
+    )
+    threading.Thread(
+        target=page_number_reader.warmup, name="precheck-warmup", daemon=True
+    ).start()
     return Services(
         settings=settings,
         tasks=tasks,
@@ -73,4 +89,6 @@ def build_services(settings: Settings, *, embedder_factory: Callable[[Settings],
         llm=llm,
         ingestion=ingestion,
         executor=executor,
+        page_number_reader=page_number_reader,
+        pending=pending,
     )

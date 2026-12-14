@@ -51,7 +51,7 @@ def test_upload_pdf_returns_202_and_completes(client, services) -> None:
     documents = services.games.list_documents(game.game_id)
     assert [document.document_id for document in documents] == [body["document_id"]]
 
-    archived = services.settings.origins_dir / f"{body['checksum']}.pdf"
+    archived = services.settings.origins_dir / game.game_id / f"{body['checksum']}.pdf"
     assert archived.exists()
     assert archived.read_bytes() == _pdf_bytes()
 

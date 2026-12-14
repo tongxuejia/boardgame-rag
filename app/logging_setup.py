@@ -22,6 +22,13 @@ _EXTRA_FIELDS = (
     "error_code",
     "method",
     "path",
+    "game_id",
+    "image_count",
+    "anchor_count",
+    "order_source",
+    "precheck_status",
+    "precheck_incomplete",
+    "precheck_duration_ms",
 )
 
 _log_path: Path | None = None

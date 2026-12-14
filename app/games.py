@@ -354,6 +354,14 @@ class GameRepository:
             ).fetchall()
         return [DocumentRecord(**dict(row)) for row in rows]
 
+    def count_documents_by_checksum(self, checksum: str) -> int:
+        """统计仍引用同一校验和的资料数量，用于旧版共享归档的引用计数。"""
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT COUNT(*) AS total FROM documents WHERE checksum = ?", (checksum,)
+            ).fetchone()
+        return int(row["total"])
+
     def get_document(self, document_id: str) -> DocumentRecord | None:
         with self._connect() as conn:
             row = conn.execute(

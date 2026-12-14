@@ -19,6 +19,8 @@ class ErrorCode(str, Enum):
     ALIAS_CONFLICT = "ALIAS_CONFLICT"
     ALIAS_NOT_FOUND = "ALIAS_NOT_FOUND"
     DOCUMENT_NOT_FOUND = "DOCUMENT_NOT_FOUND"
+    ORDER_AMBIGUOUS = "ORDER_AMBIGUOUS"
+    PENDING_UPLOAD_NOT_FOUND = "PENDING_UPLOAD_NOT_FOUND"
     VECTOR_STORE_UNAVAILABLE = "VECTOR_STORE_UNAVAILABLE"
     QUERY_TIMEOUT = "QUERY_TIMEOUT"
     INTERNAL_ERROR = "INTERNAL_ERROR"
@@ -27,11 +29,18 @@ class ErrorCode(str, Enum):
 class AppError(Exception):
     """可直接映射为 HTTP 响应的业务异常。"""
 
-    def __init__(self, code: ErrorCode, message: str, status_code: int = 400) -> None:
+    def __init__(
+        self,
+        code: ErrorCode,
+        message: str,
+        status_code: int = 400,
+        details: dict | None = None,
+    ) -> None:
         super().__init__(message)
         self.code = code
         self.message = message
         self.status_code = status_code
+        self.details = details or {}
 
 
 class IngestionError(Exception):

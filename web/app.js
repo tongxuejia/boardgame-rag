@@ -14,6 +14,11 @@ const el = {
   fileInput: document.getElementById("fileInput"),
   selectedFile: document.getElementById("selectedFile"),
   uploadButton: document.getElementById("uploadButton"),
+  orderPanel: document.getElementById("orderPanel"),
+  orderMessage: document.getElementById("orderMessage"),
+  cancelOrderButton: document.getElementById("cancelOrderButton"),
+  continueOrderButton: document.getElementById("continueOrderButton"),
+  orderInfo: document.getElementById("orderInfo"),
   progressBox: document.getElementById("progressBox"),
   progressFill: document.getElementById("progressFill"),
   taskStatus: document.getElementById("taskStatus"),
@@ -43,7 +48,8 @@ const STATUS_TEXT = {
 };
 
 let games = [];
-let selectedFile = null;
+let selectedFiles = [];
+let pendingToken = null;
 let polling = false;
 let currentQuestion = "";
 
@@ -56,6 +62,8 @@ async function fetchJson(url, options) {
   if (!response.ok) {
     const error = new Error(body.message || `请求失败（HTTP ${response.status}）`);
     error.code = body.code;
+    error.body = body;
+    error.status = response.status;
     throw error;
   }
   return body;
@@ -97,9 +105,14 @@ async function loadGames(preferredId) {
   await updateSelectedGame();
 }
 
+function refreshUploadButton() {
+  const hasTarget = Boolean(selectedGame() || el.newGameName.value.trim());
+  el.uploadButton.disabled = !(hasTarget && selectedFiles.length) || polling;
+}
+
 async function updateSelectedGame() {
   const game = selectedGame();
-  el.uploadButton.disabled = !(game && selectedFile) || polling;
+  refreshUploadButton();
   if (!game) {
     hide(el.aliasPanel);
     hide(el.documentPanel);
@@ -209,6 +222,14 @@ async function deleteAlias(game, alias) {
   }
 }
 
+function postCreateGame(name, aliases) {
+  return fetchJson("/api/games", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, aliases }),
+  });
+}
+
 async function createGame() {
   const name = el.newGameName.value.trim();
   if (!name) {
@@ -217,11 +238,7 @@ async function createGame() {
   }
   el.createGameButton.disabled = true;
   try {
-    const body = await fetchJson("/api/games", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, aliases: parseAliases(el.newGameAliases.value) }),
-    });
+    const body = await postCreateGame(name, parseAliases(el.newGameAliases.value));
     hide(el.newGameBox);
     hide(el.gameError);
     el.newGameName.value = "";
@@ -272,19 +289,32 @@ function showGameError(message) {
   show(el.gameError);
 }
 
-function pickFile(file) {
-  if (!file) return;
+function pickFiles(fileList) {
+  const files = Array.from(fileList || []);
+  if (!files.length) return;
   const allowed = [".pdf", ".png", ".jpg", ".jpeg"];
-  const suffix = file.name.slice(file.name.lastIndexOf(".")).toLowerCase();
-  if (!allowed.includes(suffix)) {
-    showUploadError("仅支持 PDF、PNG、JPG 文件。", "INVALID_FILE_TYPE");
-    return;
+  for (const file of files) {
+    const suffix = file.name.slice(file.name.lastIndexOf(".")).toLowerCase();
+    if (!allowed.includes(suffix)) {
+      showUploadError("仅支持 PDF、PNG、JPG 文件。", "INVALID_FILE_TYPE");
+      return;
+    }
   }
-  selectedFile = file;
-  el.selectedFile.textContent = `${file.name} · ${(file.size / 1024 / 1024).toFixed(2)} MB`;
-  el.uploadButton.disabled = !selectedGame();
+  selectedFiles = files;
+  hideOrderPanel();
+  const label = files.length === 1
+    ? `${files[0].name} · ${(files[0].size / 1024 / 1024).toFixed(2)} MB`
+    : files.map((file, index) => `${index + 1}. ${file.name}`).join("　");
+  el.selectedFile.textContent = label;
+  refreshUploadButton();
   hide(el.uploadError);
   hide(el.uploadSuccess);
+  hide(el.orderInfo);
+}
+
+function hideOrderPanel() {
+  pendingToken = null;
+  hide(el.orderPanel);
 }
 
 function showUploadError(message, code) {
@@ -292,31 +322,192 @@ function showUploadError(message, code) {
   show(el.uploadError);
 }
 
+function renderOrderInfo(body) {
+  if (!body || body.order_source === "single") {
+    hide(el.orderInfo);
+    return;
+  }
+  const parts = [];
+  if (body.image_count) parts.push(`共 ${body.image_count} 张图片`);
+  const sourceText = {
+    content: "按内容页码排序",
+    filename: "按文件名排序",
+    forced: "按确认页序合并",
+  }[body.order_source];
+  if (sourceText) parts.push(sourceText);
+  if (Array.isArray(body.order) && body.order.length) {
+    parts.push(
+      "页序：" + body.order.map((item) => `${item.index + 1}·${item.name}`).join(" → ")
+    );
+  }
+  if (body.precheck_incomplete) parts.push("部分页面未读到页码，页序可能不准确");
+  else if (body.precheck_status && !["ok", "forced"].includes(body.precheck_status)) {
+    parts.push(`页序预检未完成（${body.precheck_status}）`);
+  }
+  if (body.content_conflict) parts.push("内容页码冲突，已按文件名排序");
+  if (body.filename_conflict) parts.push("文件名顺序与内容页码不一致，以内容页码为准");
+  el.orderInfo.textContent = parts.join("；");
+  if (parts.length) show(el.orderInfo);
+  else hide(el.orderInfo);
+}
+
+function showOrderAmbiguous(body) {
+  pendingToken = body.upload_token;
+  const suggested = (body.suggested_order || [])
+    .map((item) => `${item.index + 1}·${item.name}`)
+    .join(" → ");
+  const anchors = (body.anchors || [])
+    .map((item) => `${item.name}=第 ${item.page} 页`)
+    .join("，");
+  el.orderMessage.textContent =
+    `无法确定页序。建议顺序：${suggested || "按选择顺序"}。` +
+    (anchors ? `已识别页码：${anchors}。` : "") +
+    " 可以按顺序重命名后重新选择，或仍然继续（页序可能不准确）。";
+  show(el.orderPanel);
+  hide(el.progressBox);
+}
+
+function handleUploadError(error, fallback) {
+  if (error.code === "ORDER_AMBIGUOUS") {
+    showOrderAmbiguous(error.body || {});
+    return;
+  }
+  if (error.code === "PENDING_UPLOAD_NOT_FOUND") {
+    hideOrderPanel();
+    showUploadError("暂存已过期或不存在，请重新选择文件。", error.code);
+    return;
+  }
+  if (error.code === "GAME_NOT_FOUND") {
+    showUploadError("原游戏已不存在，请取消后重新选择游戏。", error.code);
+    return;
+  }
+  showUploadError(error.message || fallback, error.code);
+}
+
+async function continuePending() {
+  if (!pendingToken || polling) return;
+  el.continueOrderButton.disabled = true;
+  try {
+    const body = await fetchJson(
+      `/api/uploads/${encodeURIComponent(pendingToken)}/continue`,
+      { method: "POST" }
+    );
+    if (body.game_id) await loadGames(body.game_id);
+    if (el.newGameName.value.trim()) {
+      hide(el.newGameBox);
+      el.newGameName.value = "";
+      el.newGameAliases.value = "";
+    }
+    const game = selectedGame();
+    hideOrderPanel();
+    renderOrderInfo(body);
+    show(el.progressBox);
+    el.taskStatus.textContent = "任务已受理，等待处理";
+    await pollTask(body.task_id, game || { name: "当前游戏" });
+  } catch (error) {
+    handleUploadError(error, "继续上传失败，请重试。");
+  } finally {
+    el.continueOrderButton.disabled = false;
+  }
+}
+
+async function cancelPending() {
+  if (!pendingToken) {
+    hideOrderPanel();
+    return;
+  }
+  try {
+    await fetchJson(`/api/uploads/${encodeURIComponent(pendingToken)}`, {
+      method: "DELETE",
+    });
+  } catch (error) {
+    if (error.code !== "PENDING_UPLOAD_NOT_FOUND") {
+      showUploadError(error.message || "取消暂存失败。", error.code);
+      return;
+    }
+  }
+  hideOrderPanel();
+  el.uploadSuccess.textContent = "已放弃本次暂存上传，可以重新选择文件。";
+  show(el.uploadSuccess);
+}
+
 async function upload() {
-  const game = selectedGame();
-  if (!selectedFile || !game || polling) return;
+  if (!selectedFiles.length || polling) return;
+  let game = selectedGame();
+  let gameName = null;
+  const newName = el.newGameName.value.trim();
+  if (newName) {
+    const aliases = parseAliases(el.newGameAliases.value);
+    if (aliases.length) {
+      try {
+        const created = await postCreateGame(newName, aliases);
+        hide(el.newGameBox);
+        hide(el.gameError);
+        el.newGameName.value = "";
+        el.newGameAliases.value = "";
+        await loadGames(created.game_id);
+        game = selectedGame();
+      } catch (error) {
+        showGameError(error.message || "创建游戏失败。");
+        return;
+      }
+    } else {
+      game = null;
+      gameName = newName;
+    }
+  }
+  if (!game && !gameName) {
+    showGameError("请选择已有游戏，或填写新游戏名称。");
+    return;
+  }
+
   hide(el.uploadError);
   hide(el.uploadSuccess);
+  hide(el.orderInfo);
   show(el.progressBox);
   el.progressFill.style.width = "0%";
-  el.taskStatus.textContent = "上传中…";
+  el.taskStatus.textContent = gameName ? "正在创建游戏并上传…" : "上传中…";
   el.taskProgress.textContent = "0%";
   el.uploadButton.disabled = true;
   el.uploadButton.textContent = "上传中…";
 
   const form = new FormData();
-  form.append("file", selectedFile, selectedFile.name);
-  form.append("game_id", game.game_id);
+  selectedFiles.forEach((file) => form.append("file", file, file.name));
+  if (gameName) form.append("game_name", gameName);
+  else form.append("game_id", game.game_id);
 
   try {
     const body = await fetchJson("/api/uploads", { method: "POST", body: form });
+    if (body.game_id) {
+      await loadGames(body.game_id);
+      game = selectedGame() || game;
+      if (gameName) {
+        hide(el.newGameBox);
+        el.newGameName.value = "";
+        el.newGameAliases.value = "";
+      }
+    }
+    if (body.duplicate) {
+      hide(el.progressBox);
+      el.taskStatus.textContent = "已存在相同资料";
+      el.uploadSuccess.textContent = `已存在相同资料，未重复入库（校验和 ${String(
+        body.checksum || ""
+      ).slice(0, 12)}…）。`;
+      show(el.uploadSuccess);
+      await loadGames(body.game_id);
+      return;
+    }
+    renderOrderInfo(body);
     el.taskStatus.textContent = "任务已受理，等待处理";
-    await pollTask(body.task_id, game);
+    await pollTask(body.task_id, game || { name: gameName || "当前游戏" });
   } catch (error) {
-    showUploadError(error.message || "上传失败，请重试。", error.code);
-    el.taskStatus.textContent = "上传失败";
+    handleUploadError(error, "上传失败，请重试。");
+    if (error.code !== "ORDER_AMBIGUOUS") {
+      el.taskStatus.textContent = "上传失败";
+      hide(el.progressBox);
+    }
   } finally {
-    el.uploadButton.disabled = !selectedFile;
+    refreshUploadButton();
     el.uploadButton.textContent = "上传并处理";
   }
 }
@@ -332,7 +523,9 @@ async function pollTask(taskId, game) {
       el.taskStatus.textContent = STATUS_TEXT[task.status] || task.status;
 
       if (task.status === "success") {
-        el.uploadSuccess.textContent = `《${game.name}》的规则已入库（校验和 ${String(task.checksum).slice(0, 12)}…）。现在可以在下方提问。`;
+        el.uploadSuccess.textContent = task.duplicate
+          ? `《${game.name}》已存在相同资料，未重复入库。`
+          : `《${game.name}》的规则已入库（校验和 ${String(task.checksum).slice(0, 12)}…）。现在可以在下方提问。`;
         show(el.uploadSuccess);
         await loadGames(game.game_id);
         return;
@@ -524,10 +717,13 @@ el.dropzone.addEventListener("dragleave", () => el.dropzone.classList.remove("is
 el.dropzone.addEventListener("drop", (event) => {
   event.preventDefault();
   el.dropzone.classList.remove("is-dragover");
-  pickFile(event.dataTransfer.files[0]);
+  pickFiles(event.dataTransfer.files);
 });
-el.fileInput.addEventListener("change", () => pickFile(el.fileInput.files[0]));
+el.fileInput.addEventListener("change", () => pickFiles(el.fileInput.files));
+el.newGameName.addEventListener("input", refreshUploadButton);
 el.uploadButton.addEventListener("click", upload);
+el.continueOrderButton.addEventListener("click", continuePending);
+el.cancelOrderButton.addEventListener("click", cancelPending);
 
 el.queryForm.addEventListener("submit", (event) => {
   event.preventDefault();

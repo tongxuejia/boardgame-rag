@@ -24,6 +24,12 @@ WEB_DIR = Path(__file__).resolve().parent.parent / "web"
 logger = logging.getLogger("app.http")
 
 
+def _route_template(request: Request) -> str:
+    """记录路由模板而不是原始路径，避免确认令牌写入日志。"""
+    route = request.scope.get("route")
+    return getattr(route, "path", None) or request.url.path
+
+
 def create_app(settings: Settings | None = None, services: Services | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -57,7 +63,7 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
                 extra={
                     "event": "http_request_failed",
                     "method": request.method,
-                    "path": request.url.path,
+                    "path": _route_template(request),
                     "duration_ms": int((time.perf_counter() - started) * 1000),
                 },
             )
@@ -69,7 +75,7 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
             extra={
                 "event": "http_request",
                 "method": request.method,
-                "path": request.url.path,
+                "path": _route_template(request),
                 "status_code": response.status_code,
                 "duration_ms": int((time.perf_counter() - started) * 1000),
             },
@@ -86,10 +92,9 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
 
     @app.exception_handler(AppError)
     async def handle_app_error(request: Request, exc: AppError) -> JSONResponse:
-        return JSONResponse(
-            status_code=exc.status_code,
-            content={"code": exc.code.value, "message": exc.message},
-        )
+        content = {"code": exc.code.value, "message": exc.message}
+        content.update(exc.details)
+        return JSONResponse(status_code=exc.status_code, content=content)
 
     @app.get("/health/live")
     def liveness() -> dict[str, str]:

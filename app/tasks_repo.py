@@ -21,6 +21,8 @@ CREATE TABLE IF NOT EXISTS tasks (
     error_code TEXT,
     error_message TEXT,
     document_id TEXT,
+    duplicate INTEGER NOT NULL DEFAULT 0,
+    originals_dir TEXT,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
 )
@@ -43,6 +45,8 @@ class TaskRecord:
     error_code: str | None
     error_message: str | None
     document_id: str | None
+    duplicate: int
+    originals_dir: str | None
     created_at: str
     updated_at: str
 
@@ -60,6 +64,12 @@ class TaskRepository:
             }
             if "document_id" not in columns:
                 conn.execute("ALTER TABLE tasks ADD COLUMN document_id TEXT")
+            if "duplicate" not in columns:
+                conn.execute(
+                    "ALTER TABLE tasks ADD COLUMN duplicate INTEGER NOT NULL DEFAULT 0"
+                )
+            if "originals_dir" not in columns:
+                conn.execute("ALTER TABLE tasks ADD COLUMN originals_dir TEXT")
 
     def _connect(self) -> sqlite3.Connection:
         conn = sqlite3.connect(self._db_path, timeout=30)
@@ -75,14 +85,25 @@ class TaskRepository:
         original_name: str,
         temp_path: str | None,
         document_id: str | None = None,
+        originals_dir: str | None = None,
     ) -> TaskRecord:
         now = _now()
         with self._connect() as conn:
             conn.execute(
                 "INSERT INTO tasks (task_id, game_id, checksum, original_name, temp_path,"
-                " status, progress, document_id, created_at, updated_at)"
-                " VALUES (?, ?, ?, ?, ?, 'pending', 0, ?, ?, ?)",
-                (task_id, game_id, checksum, original_name, temp_path, document_id, now, now),
+                " status, progress, document_id, originals_dir, created_at, updated_at)"
+                " VALUES (?, ?, ?, ?, ?, 'pending', 0, ?, ?, ?, ?)",
+                (
+                    task_id,
+                    game_id,
+                    checksum,
+                    original_name,
+                    temp_path,
+                    document_id,
+                    originals_dir,
+                    now,
+                    now,
+                ),
             )
         record = self.get(task_id)
         assert record is not None
@@ -107,6 +128,13 @@ class TaskRepository:
                 "UPDATE tasks SET status = ?, progress = ?, error_code = ?,"
                 " error_message = ?, updated_at = ? WHERE task_id = ?",
                 (status, progress, error_code, error_message, _now(), task_id),
+            )
+
+    def mark_duplicate(self, task_id: str) -> None:
+        with self._connect() as conn:
+            conn.execute(
+                "UPDATE tasks SET duplicate = 1, updated_at = ? WHERE task_id = ?",
+                (_now(), task_id),
             )
 
     def mark_interrupted_failed(self) -> int:

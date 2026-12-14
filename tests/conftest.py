@@ -10,7 +10,9 @@ import pytest
 from app.config import Settings, get_settings
 from app.games import Game, GameRepository
 from app.ingestion.chunker import Chunk, make_chunk_id
+from app.ingestion.precheck import PrecheckResult
 from app.ingestion.service import IngestionService
+from app.pending_repo import PendingUploadRepository
 from app.retrieval.base import RouteResults, ScoredChunk
 from app.retrieval.qdrant_retriever import QdrantRetriever
 from app.services import Services
@@ -100,6 +102,17 @@ class FakeIndexer:
         return len(chunks)
 
 
+class FakePageNumberReader:
+    """默认预检替身：不读页码，直接走文件名兜底。"""
+
+    def __init__(self) -> None:
+        self.calls = 0
+
+    def read(self, paths, *, deadline_seconds: float) -> PrecheckResult:
+        self.calls += 1
+        return PrecheckResult(candidates=[[] for _ in paths], status="ok")
+
+
 class FakeRetriever:
     def __init__(self, hits: list[ScoredChunk]) -> None:
         self._hits = hits
@@ -147,6 +160,7 @@ def make_services(
     indexer = indexer or FakeIndexer(store)
     ingestion = IngestionService(settings, tasks, store, indexer, executor, games)
     retriever = retriever or QdrantRetriever(store, FakeEmbedder())
+    pending = PendingUploadRepository(settings.sqlite_path)
     return Services(
         settings=settings,
         tasks=tasks,
@@ -157,6 +171,8 @@ def make_services(
         llm=llm or FakeLLM(),
         ingestion=ingestion,
         executor=executor,
+        page_number_reader=FakePageNumberReader(),
+        pending=pending,
     )
 
 

@@ -35,6 +35,10 @@ Copy-Item .env.example .env
 
 游戏不写入配置：每个游戏由上传时绑定的名称创建，并可在网页维护别名。
 
+多图上传相关可选配置：`MAX_UPLOAD_IMAGES`（单次最多图片数，默认 50）、
+`PENDING_UPLOAD_TTL_MINUTES`（页序待确认暂存有效期，默认 60）、
+`PAGE_PRECHECK_DEADLINE_SECONDS`（页序预检 OCR 时限，默认 60）。
+
 PaddleX 版面模型不需要手动下载：首次上传扫描件时会缓存到
 `%MODEL_ROOT%\paddlex`（也可用 `PADDLE_PDX_CACHE_HOME` 显式指定）。
 
@@ -67,7 +71,9 @@ PaddleX 版面模型不需要手动下载：首次上传扫描件时会缓存到
 | `DELETE` | `/api/games/{game_id}/aliases/{alias}` | 删除别名 |
 | `GET` | `/api/games/{game_id}/documents` | 列出该游戏已入库资料 |
 | `DELETE` | `/api/documents/{document_id}` | 删除单份资料及其切块 |
-| `POST` | `/api/uploads` | multipart 上传 `file` + `game_id` 或 `game_name`，返回 202 |
+| `POST` | `/api/uploads` | multipart 上传 `file`（可重复，单个 PDF 或多张图片）+ `game_id` 或 `game_name`，返回 202；页序待确认返回 409 |
+| `POST` | `/api/uploads/{token}/continue` | 凭确认令牌按建议页序继续，返回 202 |
+| `DELETE` | `/api/uploads/{token}` | 取消未确认的暂存上传，返回 204 |
 | `GET` | `/api/tasks/{task_id}` | 轮询任务状态、进度与失败原因 |
 | `POST` | `/api/query` | `{"question": "...", "game_id": "可选"}`，返回 SSE：`game` / `game_selection_required` / `delta` / `source` / `refusal` / `error` / `done` |
 | `GET` | `/health/live`、`/health/ready` | 存活与就绪检查 |
@@ -78,8 +84,8 @@ PaddleX 版面模型不需要手动下载：首次上传扫描件时会缓存到
 data/
   qdrant/          # 向量库（本地模式）
   tasks.db         # 上传任务、游戏目录、别名与资料记录
-  uploads/         # 上传临时文件
-  origins/         # 按 SHA-256 归档的原件
+  uploads/         # 上传临时文件与页序待确认暂存（pending/）
+  origins/         # 按游戏与 SHA-256 归档的原件
   logs/app.jsonl   # JSON lines 运行日志
 ```
 

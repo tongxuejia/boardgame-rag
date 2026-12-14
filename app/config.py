@@ -35,6 +35,9 @@ class Settings(BaseSettings):
     retrieval_timeout_seconds: float = Field(15.0, gt=0)
     llm_timeout_seconds: float = Field(120.0, gt=0)
     max_upload_mb: int = Field(50, ge=1)
+    max_upload_images: int = Field(50, ge=1)
+    pending_upload_ttl_minutes: int = Field(60, ge=1)
+    page_precheck_deadline_seconds: float = Field(60.0, gt=0)
     ingest_workers: int = Field(1, ge=1)
     chunk_target_tokens: int = Field(320, ge=1)
     chunk_max_tokens: int = Field(512, ge=1)
@@ -57,6 +60,10 @@ class Settings(BaseSettings):
     @property
     def origins_dir(self) -> Path:
         return self.data_dir / "origins"
+
+    @property
+    def pending_uploads_dir(self) -> Path:
+        return self.data_dir / "uploads" / "pending"
 
     @property
     def logs_dir(self) -> Path:
