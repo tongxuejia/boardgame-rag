@@ -43,6 +43,7 @@ class Settings(BaseSettings):
     chunk_max_tokens: int = Field(512, ge=1)
     chunk_min_tokens: int = Field(80, ge=1)
     chunk_overlap_ratio: float = Field(0.125, ge=0.0, lt=1.0)
+    low_quality_max_han: int = Field(20, ge=1)
     refusal_message: str = "资料库中没有找到相关规则，无法回答这个问题。"
 
     @property

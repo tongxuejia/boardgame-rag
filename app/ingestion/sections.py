@@ -13,6 +13,18 @@ _CHAPTER_PATTERN = re.compile(r"^第[一二三四五六七八九十百千零〇0
 _SECTION_PATTERN = re.compile(r"^第[一二三四五六七八九十百千零〇0-9]+节")
 _NUMBERED_PATTERN = re.compile(r"^(\d+(?:[.．]\d+)*)[\s、.．:：]?")
 _LETTER_PATTERN = re.compile(r"^[A-Za-z][.、．]\s*")
+# 数量表达开头（阿拉伯数字 + 物件量词，可带前导加号）：配件清单、效果数值行。
+# 不含人、位、名、分、次、回等抽象计数，避免误伤「3人遊戲」这类标题。
+_QUANTITY_ITEM_PATTERN = re.compile(
+    r"^\s*[+＋]?\s*\d+\s*[張张塊块顆颗個个條条支隻只根粒枚份包副套組组片把本面格]"
+)
+# 句末标点结尾：整句正文。冒号不在此列，冒号结尾仍视为标题。
+_SENTENCE_END_PATTERN = re.compile(r"[。！？!?]$")
+
+
+def _is_downgraded_title(text: str) -> bool:
+    """标题候选是清单项或整句正文时降级为正文，不生成章节。"""
+    return bool(_QUANTITY_ITEM_PATTERN.match(text) or _SENTENCE_END_PATTERN.search(text))
 
 
 @dataclass
@@ -53,7 +65,8 @@ def build_section_tree(document: ParsedDocument) -> list[Section]:
     current: Section | None = None
 
     for region in document.regions:
-        if region.region_type != "title":
+        if region.region_type != "title" or _is_downgraded_title(region.text.strip()):
+            # 被降级的标题区域保留原 region_type，仍计入切块内的标题区域。
             if current is None:
                 # 首个标题之前的正文单独成节，不参与标题层级栈。
                 current = Section(UNKNOWN_SECTION, UNKNOWN_SECTION, "", 0)

@@ -43,6 +43,7 @@ class DocumentIndexer:
             min_tokens=self._settings.chunk_min_tokens,
             target_tokens=self._settings.chunk_target_tokens,
             overlap_ratio=self._settings.chunk_overlap_ratio,
+            low_quality_max_han=self._settings.low_quality_max_han,
         )
 
     def write(
@@ -71,6 +72,7 @@ class DocumentIndexer:
                     "source_file": source_file,
                     "checksum": checksum,
                     "image_refs": list(chunk.image_refs),
+                    "low_quality": chunk.low_quality,
                 },
             )
             for chunk, vector in zip(chunks, vectors)

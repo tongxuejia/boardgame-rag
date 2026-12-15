@@ -166,3 +166,75 @@ G2 在 `top_k=8` 时目标切块第 6 位、分数 0.4889，是三种输入里�
 脚本会把 `data/qdrant` 复制到系统临时目录后独立建服务，结束后删除临时目录；
 加 `--json <路径>` 可导出明细。本次明细见 `eval/retrieval-experiment-20261214.json`（收录 5/8 两档；
 表中 `top_k=10` 一列用同一条命令加 `10` 复现）。
+
+## 2026-12-14 切块质量改造前后对比（change `chunk-quality-improvement`）
+
+### 实验对象与方式
+
+| 项 | 值 |
+| --- | --- |
+| 游戏 | 活在当下 `37d613f8caa94543946ee33038739bbb` |
+| 资料 | 同一份 12 页合并 PDF（`data/origins/{game}/4903ec85….pdf`） |
+| 改造前 | 项目内既有索引（48 块，无低质量标记），用 `scripts/retrieval_experiment.py` 复制副本查询 |
+| 改造后 | 隔离临时数据目录重新入库（`DocumentIndexer.build/write`，真实 OCR + 本地 embedding），39 块 |
+| 检索 | `QdrantRetriever` + `fuse`，`top_k=5 / 8`，阈值 0.39 |
+
+切块构成变化：48 → 39 块；有效汉字 < 80 的块 15 → 12；低质量标记 1 块，
+即 33 字图注噪声 `b928be6f-7bd1-5bdf-9fc6-a1e61c771137`（p3，13 汉字，章节「遊戲設置 > 每位玩家拿取：」）。
+
+### 排名对比
+
+目标切块（「起始玩家拿取共8分的分數牌…4人遊戲拿 9、10、11 分」，p3，405 汉字）改造后 ID 为
+`76d3bf0b-e631-5dce-a54f-05e8e979f38c`（改造前为 `e90cc3ea-…`，切块构成变化导致 ID 变化）。
+
+| 组 | top_k | 改造前 | 改造后 |
+| --- | --- | --- | --- |
+| G1 原始 | 5 | 未进（`top_k=10` 时第 9） | **5（0.4917）** |
+| G2 归一化 | 5 | 未进（`top_k=8` 时第 6） | **3（0.4889）** |
+| G3 RRF 融合 | 5 | 未进 | 3 |
+| G1 原始 | 8 | 未进 | **5（0.4917）** |
+| G2 归一化 | 8 | 6（0.4889） | **3（0.4889）** |
+| G3 RRF 融合 | 8 | 8（RRF 0.0152） | 3 |
+
+改造后 G1 原始、`top_k=5` 的完整上下文：
+
+| 排名 | 分数 | 页码 | 章节 |
+| --- | --- | --- | --- |
+| 1 | 0.5111 | p5 | 注意：在2-3人遊戲中： |
+| 2 | 0.5052 | p4 | 進行遊戲 |
+| 3 | 0.4957 | p12 | • 邊框獎勵 |
+| 4 | 0.4939 | p9 | 得分牌有兩類： |
+| 5 | 0.4917 | p3 | 遊戲設置 > 每位玩家拿取：**（目标）** |
+
+噪声块带 `low_quality=true`，检索时被查询级排除，不再占 1/5 名额。
+
+### 回归检查
+
+| 检查项 | 结果 |
+| --- | --- |
+| `150張牌` 配件清单块（p1） | 仍入库，`low_quality=false`，章节「CARPE DIEM > 遊戲配件」 |
+| 第 8 页 47 字计分说明（`按旗幟紀錄表的排名行動…`） | 仍入库，`low_quality=false`，并入「●噴泉 > 計分」317 汉字块 |
+
+### 局限
+
+- 单游戏单文档；改造前后切块 ID 不同，排名可比性来自同一段目标文本。
+- 只有 1 块被判低质量；长度兜底（有效汉字 < 10）未实现，见 backlog BL-015。
+- 改造后仍需真实重新入库才能生效，未重新入库的旧切块没有标记字段。
+
+### 复现
+
+```powershell
+# 改造前基线（复制项目 data/qdrant 的副本查询）
+.\.venv\Scripts\python.exe scripts\retrieval_experiment.py `
+  --game-id 37d613f8caa94543946ee33038739bbb `
+  --raw "如果有4个玩家，每个玩家的起始资源是什么" `
+  --top-k 5 8 `
+  --json eval\retrieval-experiment-20261214-chunk-quality-before.json
+
+# 改造后（隔离临时数据目录重新入库，结束后自动清理临时目录）
+.\.venv\Scripts\python.exe openspec\changes\chunk-quality-improvement\evidence\reindex_sample.py
+```
+
+明细见 `eval/retrieval-experiment-20261214-chunk-quality-before.json`（改造前）与
+`eval/retrieval-experiment-20261214-chunk-quality.json`（改造后，含排名明细与回归检查）。
+

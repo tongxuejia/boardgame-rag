@@ -1,0 +1,600 @@
+{
+  "change": "chunk-quality-improvement",
+  "game_id": "37d613f8caa94543946ee33038739bbb",
+  "raw": "如果有4个玩家，每个玩家的起始资源是什么",
+  "normalized": "如果有4人，每个玩家的起始资源是什么",
+  "chunks": 39,
+  "low_quality_chunks": 1,
+  "han_lt_80": 12,
+  "regression_checks": [
+    {
+      "needle": "150張牌",
+      "matched": 1,
+      "chunks": [
+        {
+          "chunk_id": "741fdd26-700f-5406-acbe-86d4de34c7b8",
+          "pages": [
+            1,
+            1
+          ],
+          "han": 213,
+          "low_quality": false,
+          "section_path": "CARPE DIEM > 遊戲配件"
+        }
+      ]
+    },
+    {
+      "needle": "按旗幟紀錄表的排名行動",
+      "matched": 1,
+      "chunks": [
+        {
+          "chunk_id": "c84dbf43-24b2-57cb-b2f5-0e5999ff0123",
+          "pages": [
+            8,
+            8
+          ],
+          "han": 317,
+          "low_quality": false,
+          "section_path": "●噴泉 > 計分"
+        }
+      ]
+    }
+  ],
+  "records": [
+    {
+      "group": "G1_raw",
+      "top_k": 5,
+      "best_dense_score": 0.5111,
+      "hit_rank": 5,
+      "rows": [
+        {
+          "rank": 1,
+          "chunk_id": "679e6773-8e80-5d11-9829-d41ca65a6620",
+          "score": 0.5111,
+          "pages": [
+            5,
+            5
+          ],
+          "section_path": "注意：在2-3人遊戲中：",
+          "han": 136,
+          "low_quality": false,
+          "hit": false
+        },
+        {
+          "rank": 2,
+          "chunk_id": "5619190d-e8ad-5752-af33-c32dc0928012",
+          "score": 0.5052,
+          "pages": [
+            4,
+            4
+          ],
+          "section_path": "進行遊戲",
+          "han": 96,
+          "low_quality": false,
+          "hit": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "48c4696f-3b77-5fae-9ed5-d519a31d1b89",
+          "score": 0.4957,
+          "pages": [
+            12,
+            12
+          ],
+          "section_path": "• 邊框獎勵",
+          "han": 58,
+          "low_quality": false,
+          "hit": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "f76696f2-8654-5004-b29e-98f6041f2792",
+          "score": 0.4939,
+          "pages": [
+            9,
+            9
+          ],
+          "section_path": "得分牌有兩類：",
+          "han": 158,
+          "low_quality": false,
+          "hit": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "76d3bf0b-e631-5dce-a54f-05e8e979f38c",
+          "score": 0.4917,
+          "pages": [
+            3,
+            3
+          ],
+          "section_path": "遊戲設置 > 每位玩家拿取：",
+          "han": 405,
+          "low_quality": false,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "group": "G2_normalized",
+      "top_k": 5,
+      "best_dense_score": 0.5109,
+      "hit_rank": 3,
+      "rows": [
+        {
+          "rank": 1,
+          "chunk_id": "679e6773-8e80-5d11-9829-d41ca65a6620",
+          "score": 0.5109,
+          "pages": [
+            5,
+            5
+          ],
+          "section_path": "注意：在2-3人遊戲中：",
+          "han": 136,
+          "low_quality": false,
+          "hit": false
+        },
+        {
+          "rank": 2,
+          "chunk_id": "5619190d-e8ad-5752-af33-c32dc0928012",
+          "score": 0.503,
+          "pages": [
+            4,
+            4
+          ],
+          "section_path": "進行遊戲",
+          "han": 96,
+          "low_quality": false,
+          "hit": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "76d3bf0b-e631-5dce-a54f-05e8e979f38c",
+          "score": 0.4889,
+          "pages": [
+            3,
+            3
+          ],
+          "section_path": "遊戲設置 > 每位玩家拿取：",
+          "han": 405,
+          "low_quality": false,
+          "hit": true
+        },
+        {
+          "rank": 4,
+          "chunk_id": "e2fd14cd-cba2-517b-a8b6-a3a77159299d",
+          "score": 0.4876,
+          "pages": [
+            6,
+            6
+          ],
+          "section_path": "別墅 > 四種農地",
+          "han": 170,
+          "low_quality": false,
+          "hit": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "f76696f2-8654-5004-b29e-98f6041f2792",
+          "score": 0.4842,
+          "pages": [
+            9,
+            9
+          ],
+          "section_path": "得分牌有兩類：",
+          "han": 158,
+          "low_quality": false,
+          "hit": false
+        }
+      ]
+    },
+    {
+      "group": "G3_fused_rrf",
+      "top_k": 5,
+      "best_dense_score": 0.5111,
+      "hit_rank": 3,
+      "rows": [
+        {
+          "rank": 1,
+          "chunk_id": "679e6773-8e80-5d11-9829-d41ca65a6620",
+          "score": 0.0328,
+          "pages": [
+            5,
+            5
+          ],
+          "section_path": "注意：在2-3人遊戲中：",
+          "han": 136,
+          "low_quality": false,
+          "hit": false
+        },
+        {
+          "rank": 2,
+          "chunk_id": "5619190d-e8ad-5752-af33-c32dc0928012",
+          "score": 0.0323,
+          "pages": [
+            4,
+            4
+          ],
+          "section_path": "進行遊戲",
+          "han": 96,
+          "low_quality": false,
+          "hit": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "76d3bf0b-e631-5dce-a54f-05e8e979f38c",
+          "score": 0.0313,
+          "pages": [
+            3,
+            3
+          ],
+          "section_path": "遊戲設置 > 每位玩家拿取：",
+          "han": 405,
+          "low_quality": false,
+          "hit": true
+        },
+        {
+          "rank": 4,
+          "chunk_id": "f76696f2-8654-5004-b29e-98f6041f2792",
+          "score": 0.031,
+          "pages": [
+            9,
+            9
+          ],
+          "section_path": "得分牌有兩類：",
+          "han": 158,
+          "low_quality": false,
+          "hit": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "48c4696f-3b77-5fae-9ed5-d519a31d1b89",
+          "score": 0.0159,
+          "pages": [
+            12,
+            12
+          ],
+          "section_path": "• 邊框獎勵",
+          "han": 58,
+          "low_quality": false,
+          "hit": false
+        }
+      ]
+    },
+    {
+      "group": "G1_raw",
+      "top_k": 8,
+      "best_dense_score": 0.5111,
+      "hit_rank": 5,
+      "rows": [
+        {
+          "rank": 1,
+          "chunk_id": "679e6773-8e80-5d11-9829-d41ca65a6620",
+          "score": 0.5111,
+          "pages": [
+            5,
+            5
+          ],
+          "section_path": "注意：在2-3人遊戲中：",
+          "han": 136,
+          "low_quality": false,
+          "hit": false
+        },
+        {
+          "rank": 2,
+          "chunk_id": "5619190d-e8ad-5752-af33-c32dc0928012",
+          "score": 0.5052,
+          "pages": [
+            4,
+            4
+          ],
+          "section_path": "進行遊戲",
+          "han": 96,
+          "low_quality": false,
+          "hit": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "48c4696f-3b77-5fae-9ed5-d519a31d1b89",
+          "score": 0.4957,
+          "pages": [
+            12,
+            12
+          ],
+          "section_path": "• 邊框獎勵",
+          "han": 58,
+          "low_quality": false,
+          "hit": false
+        },
+        {
+          "rank": 4,
+          "chunk_id": "f76696f2-8654-5004-b29e-98f6041f2792",
+          "score": 0.4939,
+          "pages": [
+            9,
+            9
+          ],
+          "section_path": "得分牌有兩類：",
+          "han": 158,
+          "low_quality": false,
+          "hit": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "76d3bf0b-e631-5dce-a54f-05e8e979f38c",
+          "score": 0.4917,
+          "pages": [
+            3,
+            3
+          ],
+          "section_path": "遊戲設置 > 每位玩家拿取：",
+          "han": 405,
+          "low_quality": false,
+          "hit": true
+        },
+        {
+          "rank": 6,
+          "chunk_id": "e2fd14cd-cba2-517b-a8b6-a3a77159299d",
+          "score": 0.4908,
+          "pages": [
+            6,
+            6
+          ],
+          "section_path": "別墅 > 四種農地",
+          "han": 170,
+          "low_quality": false,
+          "hit": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "d0fd96b3-e390-5e46-ae7a-42d5f734bf1f",
+          "score": 0.4806,
+          "pages": [
+            10,
+            11
+          ],
+          "section_path": "•款牌 > 範例：",
+          "han": 239,
+          "low_quality": false,
+          "hit": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "adfa0c60-8c31-56d8-85e2-f56d3e4d8664",
+          "score": 0.4773,
+          "pages": [
+            2,
+            2
+          ],
+          "section_path": "遊戲設置 > 每位玩家拿取：",
+          "han": 345,
+          "low_quality": false,
+          "hit": false
+        }
+      ]
+    },
+    {
+      "group": "G2_normalized",
+      "top_k": 8,
+      "best_dense_score": 0.5109,
+      "hit_rank": 3,
+      "rows": [
+        {
+          "rank": 1,
+          "chunk_id": "679e6773-8e80-5d11-9829-d41ca65a6620",
+          "score": 0.5109,
+          "pages": [
+            5,
+            5
+          ],
+          "section_path": "注意：在2-3人遊戲中：",
+          "han": 136,
+          "low_quality": false,
+          "hit": false
+        },
+        {
+          "rank": 2,
+          "chunk_id": "5619190d-e8ad-5752-af33-c32dc0928012",
+          "score": 0.503,
+          "pages": [
+            4,
+            4
+          ],
+          "section_path": "進行遊戲",
+          "han": 96,
+          "low_quality": false,
+          "hit": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "76d3bf0b-e631-5dce-a54f-05e8e979f38c",
+          "score": 0.4889,
+          "pages": [
+            3,
+            3
+          ],
+          "section_path": "遊戲設置 > 每位玩家拿取：",
+          "han": 405,
+          "low_quality": false,
+          "hit": true
+        },
+        {
+          "rank": 4,
+          "chunk_id": "e2fd14cd-cba2-517b-a8b6-a3a77159299d",
+          "score": 0.4876,
+          "pages": [
+            6,
+            6
+          ],
+          "section_path": "別墅 > 四種農地",
+          "han": 170,
+          "low_quality": false,
+          "hit": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "f76696f2-8654-5004-b29e-98f6041f2792",
+          "score": 0.4842,
+          "pages": [
+            9,
+            9
+          ],
+          "section_path": "得分牌有兩類：",
+          "han": 158,
+          "low_quality": false,
+          "hit": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "b8b912fa-4f7e-5a62-90ba-9126101713c6",
+          "score": 0.4774,
+          "pages": [
+            6,
+            6
+          ],
+          "section_path": "別墅 > ·商人",
+          "han": 107,
+          "low_quality": false,
+          "hit": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "d0fd96b3-e390-5e46-ae7a-42d5f734bf1f",
+          "score": 0.4755,
+          "pages": [
+            10,
+            11
+          ],
+          "section_path": "•款牌 > 範例：",
+          "han": 239,
+          "low_quality": false,
+          "hit": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "48c4696f-3b77-5fae-9ed5-d519a31d1b89",
+          "score": 0.4723,
+          "pages": [
+            12,
+            12
+          ],
+          "section_path": "• 邊框獎勵",
+          "han": 58,
+          "low_quality": false,
+          "hit": false
+        }
+      ]
+    },
+    {
+      "group": "G3_fused_rrf",
+      "top_k": 8,
+      "best_dense_score": 0.5111,
+      "hit_rank": 3,
+      "rows": [
+        {
+          "rank": 1,
+          "chunk_id": "679e6773-8e80-5d11-9829-d41ca65a6620",
+          "score": 0.0328,
+          "pages": [
+            5,
+            5
+          ],
+          "section_path": "注意：在2-3人遊戲中：",
+          "han": 136,
+          "low_quality": false,
+          "hit": false
+        },
+        {
+          "rank": 2,
+          "chunk_id": "5619190d-e8ad-5752-af33-c32dc0928012",
+          "score": 0.0323,
+          "pages": [
+            4,
+            4
+          ],
+          "section_path": "進行遊戲",
+          "han": 96,
+          "low_quality": false,
+          "hit": false
+        },
+        {
+          "rank": 3,
+          "chunk_id": "76d3bf0b-e631-5dce-a54f-05e8e979f38c",
+          "score": 0.0313,
+          "pages": [
+            3,
+            3
+          ],
+          "section_path": "遊戲設置 > 每位玩家拿取：",
+          "han": 405,
+          "low_quality": false,
+          "hit": true
+        },
+        {
+          "rank": 4,
+          "chunk_id": "f76696f2-8654-5004-b29e-98f6041f2792",
+          "score": 0.031,
+          "pages": [
+            9,
+            9
+          ],
+          "section_path": "得分牌有兩類：",
+          "han": 158,
+          "low_quality": false,
+          "hit": false
+        },
+        {
+          "rank": 5,
+          "chunk_id": "e2fd14cd-cba2-517b-a8b6-a3a77159299d",
+          "score": 0.0308,
+          "pages": [
+            6,
+            6
+          ],
+          "section_path": "別墅 > 四種農地",
+          "han": 170,
+          "low_quality": false,
+          "hit": false
+        },
+        {
+          "rank": 6,
+          "chunk_id": "48c4696f-3b77-5fae-9ed5-d519a31d1b89",
+          "score": 0.0306,
+          "pages": [
+            12,
+            12
+          ],
+          "section_path": "• 邊框獎勵",
+          "han": 58,
+          "low_quality": false,
+          "hit": false
+        },
+        {
+          "rank": 7,
+          "chunk_id": "d0fd96b3-e390-5e46-ae7a-42d5f734bf1f",
+          "score": 0.0299,
+          "pages": [
+            10,
+            11
+          ],
+          "section_path": "•款牌 > 範例：",
+          "han": 239,
+          "low_quality": false,
+          "hit": false
+        },
+        {
+          "rank": 8,
+          "chunk_id": "b8b912fa-4f7e-5a62-90ba-9126101713c6",
+          "score": 0.0152,
+          "pages": [
+            6,
+            6
+          ],
+          "section_path": "別墅 > ·商人",
+          "han": 107,
+          "low_quality": false,
+          "hit": false
+        }
+      ]
+    }
+  ]
+}

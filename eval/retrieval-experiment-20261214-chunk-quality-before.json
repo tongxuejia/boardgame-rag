@@ -1,0 +1,464 @@
+[
+  {
+    "raw": "如果有4个玩家，每个玩家的起始资源是什么",
+    "normalized": "如果有4人，每个玩家的起始资源是什么",
+    "normalization_applied": true,
+    "dropped_chunks": [],
+    "group": "G1_raw",
+    "top_k": 5,
+    "best_dense_score": 0.5327,
+    "hit_rank": null,
+    "rows": [
+      {
+        "chunk_id": "63fe4c66-0c7e-50f6-a167-619fe8df6ff6",
+        "score": 0.5327,
+        "pages": [
+          6,
+          6
+        ],
+        "section_path": "別墅 > 四種房子",
+        "hit": false
+      },
+      {
+        "chunk_id": "f2a8551a-427b-55a2-a094-5a09a49a9805",
+        "score": 0.5186,
+        "pages": [
+          3,
+          3
+        ],
+        "section_path": "遊戲設置 > 每位玩家拿取：",
+        "hit": false
+      },
+      {
+        "chunk_id": "1ed1a609-4b56-52f9-b10b-fb0966a89d37",
+        "score": 0.5111,
+        "pages": [
+          5,
+          5
+        ],
+        "section_path": "注意：在2-3人遊戲中：",
+        "hit": false
+      },
+      {
+        "chunk_id": "9c3e2979-435d-5e8a-a7d1-89629c5ea9a9",
+        "score": 0.5052,
+        "pages": [
+          4,
+          4
+        ],
+        "section_path": "進行遊戲",
+        "hit": false
+      },
+      {
+        "chunk_id": "6f1a2f61-eb6f-5e6a-9dc7-f745b3277747",
+        "score": 0.5001,
+        "pages": [
+          1,
+          1
+        ],
+        "section_path": "44顆木件：",
+        "hit": false
+      }
+    ]
+  },
+  {
+    "raw": "如果有4个玩家，每个玩家的起始资源是什么",
+    "normalized": "如果有4人，每个玩家的起始资源是什么",
+    "normalization_applied": true,
+    "dropped_chunks": [],
+    "group": "G2_normalized",
+    "top_k": 5,
+    "best_dense_score": 0.5334,
+    "hit_rank": null,
+    "rows": [
+      {
+        "chunk_id": "f2a8551a-427b-55a2-a094-5a09a49a9805",
+        "score": 0.5334,
+        "pages": [
+          3,
+          3
+        ],
+        "section_path": "遊戲設置 > 每位玩家拿取：",
+        "hit": false
+      },
+      {
+        "chunk_id": "63fe4c66-0c7e-50f6-a167-619fe8df6ff6",
+        "score": 0.527,
+        "pages": [
+          6,
+          6
+        ],
+        "section_path": "別墅 > 四種房子",
+        "hit": false
+      },
+      {
+        "chunk_id": "1ed1a609-4b56-52f9-b10b-fb0966a89d37",
+        "score": 0.5109,
+        "pages": [
+          5,
+          5
+        ],
+        "section_path": "注意：在2-3人遊戲中：",
+        "hit": false
+      },
+      {
+        "chunk_id": "9c3e2979-435d-5e8a-a7d1-89629c5ea9a9",
+        "score": 0.503,
+        "pages": [
+          4,
+          4
+        ],
+        "section_path": "進行遊戲",
+        "hit": false
+      },
+      {
+        "chunk_id": "6f1a2f61-eb6f-5e6a-9dc7-f745b3277747",
+        "score": 0.4906,
+        "pages": [
+          1,
+          1
+        ],
+        "section_path": "44顆木件：",
+        "hit": false
+      }
+    ]
+  },
+  {
+    "raw": "如果有4个玩家，每个玩家的起始资源是什么",
+    "normalized": "如果有4人，每个玩家的起始资源是什么",
+    "normalization_applied": true,
+    "dropped_chunks": [],
+    "group": "G3_fused_rrf",
+    "top_k": 5,
+    "best_dense_score": 0.5334,
+    "hit_rank": null,
+    "rows": [
+      {
+        "chunk_id": "63fe4c66-0c7e-50f6-a167-619fe8df6ff6",
+        "score": 0.0325,
+        "pages": [
+          6,
+          6
+        ],
+        "section_path": "別墅 > 四種房子",
+        "hit": false
+      },
+      {
+        "chunk_id": "f2a8551a-427b-55a2-a094-5a09a49a9805",
+        "score": 0.0325,
+        "pages": [
+          3,
+          3
+        ],
+        "section_path": "遊戲設置 > 每位玩家拿取：",
+        "hit": false
+      },
+      {
+        "chunk_id": "1ed1a609-4b56-52f9-b10b-fb0966a89d37",
+        "score": 0.0317,
+        "pages": [
+          5,
+          5
+        ],
+        "section_path": "注意：在2-3人遊戲中：",
+        "hit": false
+      },
+      {
+        "chunk_id": "9c3e2979-435d-5e8a-a7d1-89629c5ea9a9",
+        "score": 0.0312,
+        "pages": [
+          4,
+          4
+        ],
+        "section_path": "進行遊戲",
+        "hit": false
+      },
+      {
+        "chunk_id": "6f1a2f61-eb6f-5e6a-9dc7-f745b3277747",
+        "score": 0.0308,
+        "pages": [
+          1,
+          1
+        ],
+        "section_path": "44顆木件：",
+        "hit": false
+      }
+    ]
+  },
+  {
+    "raw": "如果有4个玩家，每个玩家的起始资源是什么",
+    "normalized": "如果有4人，每个玩家的起始资源是什么",
+    "normalization_applied": true,
+    "dropped_chunks": [],
+    "group": "G1_raw",
+    "top_k": 8,
+    "best_dense_score": 0.5327,
+    "hit_rank": null,
+    "rows": [
+      {
+        "chunk_id": "63fe4c66-0c7e-50f6-a167-619fe8df6ff6",
+        "score": 0.5327,
+        "pages": [
+          6,
+          6
+        ],
+        "section_path": "別墅 > 四種房子",
+        "hit": false
+      },
+      {
+        "chunk_id": "f2a8551a-427b-55a2-a094-5a09a49a9805",
+        "score": 0.5186,
+        "pages": [
+          3,
+          3
+        ],
+        "section_path": "遊戲設置 > 每位玩家拿取：",
+        "hit": false
+      },
+      {
+        "chunk_id": "1ed1a609-4b56-52f9-b10b-fb0966a89d37",
+        "score": 0.5111,
+        "pages": [
+          5,
+          5
+        ],
+        "section_path": "注意：在2-3人遊戲中：",
+        "hit": false
+      },
+      {
+        "chunk_id": "9c3e2979-435d-5e8a-a7d1-89629c5ea9a9",
+        "score": 0.5052,
+        "pages": [
+          4,
+          4
+        ],
+        "section_path": "進行遊戲",
+        "hit": false
+      },
+      {
+        "chunk_id": "6f1a2f61-eb6f-5e6a-9dc7-f745b3277747",
+        "score": 0.5001,
+        "pages": [
+          1,
+          1
+        ],
+        "section_path": "44顆木件：",
+        "hit": false
+      },
+      {
+        "chunk_id": "31039bda-28bf-5ffc-95d1-836fdae4a4b1",
+        "score": 0.496,
+        "pages": [
+          1,
+          1
+        ],
+        "section_path": "CARPE DIEM",
+        "hit": false
+      },
+      {
+        "chunk_id": "33d40102-49d3-5c44-88b3-6f129d6e351f",
+        "score": 0.4957,
+        "pages": [
+          12,
+          12
+        ],
+        "section_path": "• 邊框獎勵",
+        "hit": false
+      },
+      {
+        "chunk_id": "2dd7d503-1c49-57ca-9604-7eeb659c9e27",
+        "score": 0.4939,
+        "pages": [
+          9,
+          9
+        ],
+        "section_path": "得分牌有兩類：",
+        "hit": false
+      }
+    ]
+  },
+  {
+    "raw": "如果有4个玩家，每个玩家的起始资源是什么",
+    "normalized": "如果有4人，每个玩家的起始资源是什么",
+    "normalization_applied": true,
+    "dropped_chunks": [],
+    "group": "G2_normalized",
+    "top_k": 8,
+    "best_dense_score": 0.5334,
+    "hit_rank": 6,
+    "rows": [
+      {
+        "chunk_id": "f2a8551a-427b-55a2-a094-5a09a49a9805",
+        "score": 0.5334,
+        "pages": [
+          3,
+          3
+        ],
+        "section_path": "遊戲設置 > 每位玩家拿取：",
+        "hit": false
+      },
+      {
+        "chunk_id": "63fe4c66-0c7e-50f6-a167-619fe8df6ff6",
+        "score": 0.527,
+        "pages": [
+          6,
+          6
+        ],
+        "section_path": "別墅 > 四種房子",
+        "hit": false
+      },
+      {
+        "chunk_id": "1ed1a609-4b56-52f9-b10b-fb0966a89d37",
+        "score": 0.5109,
+        "pages": [
+          5,
+          5
+        ],
+        "section_path": "注意：在2-3人遊戲中：",
+        "hit": false
+      },
+      {
+        "chunk_id": "9c3e2979-435d-5e8a-a7d1-89629c5ea9a9",
+        "score": 0.503,
+        "pages": [
+          4,
+          4
+        ],
+        "section_path": "進行遊戲",
+        "hit": false
+      },
+      {
+        "chunk_id": "6f1a2f61-eb6f-5e6a-9dc7-f745b3277747",
+        "score": 0.4906,
+        "pages": [
+          1,
+          1
+        ],
+        "section_path": "44顆木件：",
+        "hit": false
+      },
+      {
+        "chunk_id": "e90cc3ea-27c6-532b-95fe-93265a66141a",
+        "score": 0.4889,
+        "pages": [
+          3,
+          3
+        ],
+        "section_path": "遊戲設置 > 每位玩家拿取：",
+        "hit": true
+      },
+      {
+        "chunk_id": "31039bda-28bf-5ffc-95d1-836fdae4a4b1",
+        "score": 0.4881,
+        "pages": [
+          1,
+          1
+        ],
+        "section_path": "CARPE DIEM",
+        "hit": false
+      },
+      {
+        "chunk_id": "2dd7d503-1c49-57ca-9604-7eeb659c9e27",
+        "score": 0.4842,
+        "pages": [
+          9,
+          9
+        ],
+        "section_path": "得分牌有兩類：",
+        "hit": false
+      }
+    ]
+  },
+  {
+    "raw": "如果有4个玩家，每个玩家的起始资源是什么",
+    "normalized": "如果有4人，每个玩家的起始资源是什么",
+    "normalization_applied": true,
+    "dropped_chunks": [],
+    "group": "G3_fused_rrf",
+    "top_k": 8,
+    "best_dense_score": 0.5334,
+    "hit_rank": 8,
+    "rows": [
+      {
+        "chunk_id": "63fe4c66-0c7e-50f6-a167-619fe8df6ff6",
+        "score": 0.0325,
+        "pages": [
+          6,
+          6
+        ],
+        "section_path": "別墅 > 四種房子",
+        "hit": false
+      },
+      {
+        "chunk_id": "f2a8551a-427b-55a2-a094-5a09a49a9805",
+        "score": 0.0325,
+        "pages": [
+          3,
+          3
+        ],
+        "section_path": "遊戲設置 > 每位玩家拿取：",
+        "hit": false
+      },
+      {
+        "chunk_id": "1ed1a609-4b56-52f9-b10b-fb0966a89d37",
+        "score": 0.0317,
+        "pages": [
+          5,
+          5
+        ],
+        "section_path": "注意：在2-3人遊戲中：",
+        "hit": false
+      },
+      {
+        "chunk_id": "9c3e2979-435d-5e8a-a7d1-89629c5ea9a9",
+        "score": 0.0312,
+        "pages": [
+          4,
+          4
+        ],
+        "section_path": "進行遊戲",
+        "hit": false
+      },
+      {
+        "chunk_id": "6f1a2f61-eb6f-5e6a-9dc7-f745b3277747",
+        "score": 0.0308,
+        "pages": [
+          1,
+          1
+        ],
+        "section_path": "44顆木件：",
+        "hit": false
+      },
+      {
+        "chunk_id": "31039bda-28bf-5ffc-95d1-836fdae4a4b1",
+        "score": 0.0301,
+        "pages": [
+          1,
+          1
+        ],
+        "section_path": "CARPE DIEM",
+        "hit": false
+      },
+      {
+        "chunk_id": "2dd7d503-1c49-57ca-9604-7eeb659c9e27",
+        "score": 0.0294,
+        "pages": [
+          9,
+          9
+        ],
+        "section_path": "得分牌有兩類：",
+        "hit": false
+      },
+      {
+        "chunk_id": "e90cc3ea-27c6-532b-95fe-93265a66141a",
+        "score": 0.0152,
+        "pages": [
+          3,
+          3
+        ],
+        "section_path": "遊戲設置 > 每位玩家拿取：",
+        "hit": true
+      }
+    ]
+  }
+]

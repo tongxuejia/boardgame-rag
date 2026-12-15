@@ -76,3 +76,91 @@ def test_delete_by_game_checksum_only_removes_target(store: QdrantStore) -> None
     assert store.count_matching(game_id="test-game") == 1
     assert store.count_matching(game_id="test-game", checksum="def") == 1
     assert store.count_matching(game_id="other-game") == 1
+
+
+def test_query_excludes_low_quality_chunks(store: QdrantStore) -> None:
+    store.upsert(
+        [
+            ChunkPoint(
+                id=str(uuid.uuid4()),
+                vector=[1.0, 0.0, 0.0],
+                payload={**_payload("正常甲"), "low_quality": False},
+            ),
+            ChunkPoint(
+                id=str(uuid.uuid4()),
+                vector=[1.0, 0.0, 0.0],
+                payload={**_payload("正常乙"), "low_quality": False},
+            ),
+            ChunkPoint(
+                id=str(uuid.uuid4()),
+                vector=[1.0, 0.0, 0.0],
+                payload={**_payload("圖註噪聲"), "low_quality": True},
+            ),
+        ]
+    )
+
+    hits = store.query([1.0, 0.0, 0.0], game_id="test-game", limit=3)
+    assert {hit.payload["text"] for hit in hits} == {"正常甲", "正常乙"}
+    assert len(store.query([1.0, 0.0, 0.0], game_id="test-game", limit=2)) == 2
+
+
+def test_query_keeps_chunks_without_flag(store: QdrantStore) -> None:
+    store.upsert(
+        [ChunkPoint(id=str(uuid.uuid4()), vector=[1.0, 0.0, 0.0], payload=_payload("既有切块"))]
+    )
+
+    hits = store.query([1.0, 0.0, 0.0], game_id="test-game", limit=5)
+    assert [hit.payload["text"] for hit in hits] == ["既有切块"]
+
+
+def test_query_falls_back_to_low_quality_when_all_low_quality(store: QdrantStore) -> None:
+    store.upsert(
+        [
+            ChunkPoint(
+                id=str(uuid.uuid4()),
+                vector=[1.0, 0.0, 0.0],
+                payload={**_payload("噪聲甲"), "low_quality": True},
+            ),
+            ChunkPoint(
+                id=str(uuid.uuid4()),
+                vector=[1.0, 0.0, 0.0],
+                payload={**_payload("噪聲乙"), "low_quality": True},
+            ),
+            ChunkPoint(
+                id=str(uuid.uuid4()),
+                vector=[1.0, 0.0, 0.0],
+                payload=_payload("其他游戏正文", game_id="game-b"),
+            ),
+        ]
+    )
+
+    hits = store.query([1.0, 0.0, 0.0], game_id="test-game", limit=5)
+    assert {hit.payload["text"] for hit in hits} == {"噪聲甲", "噪聲乙"}
+    assert all(hit.payload["game_id"] == "test-game" for hit in hits)
+
+
+def test_query_exclusion_keeps_game_isolation(store: QdrantStore) -> None:
+    store.upsert(
+        [
+            ChunkPoint(
+                id=str(uuid.uuid4()),
+                vector=[1.0, 0.0, 0.0],
+                payload={**_payload("甲游戏噪声", game_id="game-a"), "low_quality": True},
+            ),
+            ChunkPoint(
+                id=str(uuid.uuid4()),
+                vector=[1.0, 0.0, 0.0],
+                payload={**_payload("甲游戏正文", game_id="game-a"), "low_quality": False},
+            ),
+            ChunkPoint(
+                id=str(uuid.uuid4()),
+                vector=[1.0, 0.0, 0.0],
+                payload={**_payload("乙游戏正文", game_id="game-b"), "low_quality": False},
+            ),
+        ]
+    )
+
+    hits_a = store.query([1.0, 0.0, 0.0], game_id="game-a", limit=5)
+    assert [hit.payload["text"] for hit in hits_a] == ["甲游戏正文"]
+    hits_b = store.query([1.0, 0.0, 0.0], game_id="game-b", limit=5)
+    assert [hit.payload["text"] for hit in hits_b] == ["乙游戏正文"]

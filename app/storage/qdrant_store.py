@@ -105,13 +105,34 @@ class QdrantStore:
         game_id: str,
         limit: int,
     ) -> list[RawHit]:
+        """按游戏检索，查询级排除低质量切块；排除后无候选时回退返回该游戏的低质量切块。"""
+        hits = self._query(vector, game_id=game_id, limit=limit, exclude_low_quality=True)
+        if hits:
+            return hits
+        return self._query(vector, game_id=game_id, limit=limit, exclude_low_quality=False)
+
+    def _query(
+        self,
+        vector: Sequence[float],
+        *,
+        game_id: str,
+        limit: int,
+        exclude_low_quality: bool,
+    ) -> list[RawHit]:
+        query_filter = Filter(
+            must=[FieldCondition(key="game_id", match=MatchValue(value=game_id))],
+            # 没有该字段的既有切块不会被 must_not 命中，照常参与检索。
+            must_not=(
+                [FieldCondition(key="low_quality", match=MatchValue(value=True))]
+                if exclude_low_quality
+                else None
+            ),
+        )
         response = self._client.query_points(
             collection_name=self._collection,
             query=list(vector),
             using=DENSE_VECTOR_NAME,
-            query_filter=Filter(
-                must=[FieldCondition(key="game_id", match=MatchValue(value=game_id))]
-            ),
+            query_filter=query_filter,
             limit=limit,
             with_payload=True,
         )

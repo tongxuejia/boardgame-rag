@@ -42,6 +42,25 @@ def test_game_id_is_no_longer_required() -> None:
     assert settings.top_k == 5
 
 
+def _base_settings(**overrides) -> Settings:
+    values = {
+        "_env_file": None,
+        "model_root": "E:/AI/shared-models",
+        "embedding_model_path": "E:/AI/shared-models/bge-small-zh-v1.5",
+        "similarity_threshold": 0.39,
+        "llm_base_url": "http://localhost/v1",
+        "llm_api_key": "k",
+        "llm_model": "m",
+    }
+    values.update(overrides)
+    return Settings(**values)
+
+
+def test_low_quality_threshold_default_and_override() -> None:
+    assert _base_settings().low_quality_max_han == 20
+    assert _base_settings(low_quality_max_han=5).low_quality_max_han == 5
+
+
 def test_threshold_out_of_range_is_rejected() -> None:
     with pytest.raises(Exception):
         Settings(

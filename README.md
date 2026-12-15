@@ -42,6 +42,11 @@ Copy-Item .env.example .env
 PaddleX 版面模型不需要手动下载：首次上传扫描件时会缓存到
 `%MODEL_ROOT%\paddlex`（也可用 `PADDLE_PDX_CACHE_HOME` 显式指定）。
 
+切块相关可选配置：`CHUNK_TARGET_TOKENS` / `CHUNK_MAX_TOKENS` / `CHUNK_MIN_TOKENS` /
+`CHUNK_OVERLAP_RATIO`，以及 `LOW_QUALITY_MAX_HAN`（低质量切块的有效汉字阈值，默认 20）。
+无标题区域、含图片区域且有效汉字低于该阈值的切块只在入库时打 `low_quality` 标记，
+检索时被排除且不占返回名额；全部候选都是低质量时回退返回它们。该标记只对重新入库的资料生效。
+
 > `requirements.txt` 将 `paddlepaddle` 锁定在 3.2.x。3.3.x 在 Windows CPU 上会触发
 > oneDNN PIR 属性转换错误，导致版面模型无法推理。
 

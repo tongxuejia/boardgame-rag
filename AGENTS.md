@@ -17,7 +17,7 @@
 
 所有 change 与直接改动都遵循以下流程，细节以本节为准：
 
-- 规格先行：`openspec validate "<change>" --strict` 通过后再写代码。
+- 规格先行：`openspec validate "<change>" --strict` 通过只是写代码的必要条件，不是开始条件。通过后 MUST 立即停下，把文档位置报给维护者并等待明确确认；未获确认 MUST NOT 写测试、改实现或跑实现层验证。即使同一条请求同时要求「实现」「验收」「跑闸门」，也不得越过该停靠点；实现由维护者审查文档后另行发起（`openspec-apply-change`）。
 - 实现前：用 `openspec-scenario-verify` 的阶段 A 为 `unit` / `api` 场景先写测试并确认红灯，红灯输出记入 `verification.md`；红灯测试放 change 分支，不提交到 `main`。
 - 实现后：用同一 skill 的阶段 B 补剩余 `gap`、跑闸门，并把 `red` 更新为 `covered`。
 - 必须实际运行并记录命令输出：全量 `pytest`、`openspec validate --strict`、改前端时 `node --check web/app.js`。

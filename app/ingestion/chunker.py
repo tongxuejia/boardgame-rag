@@ -11,6 +11,7 @@ from app.ingestion.parser import LayoutRegion
 from app.ingestion.sections import Section, flatten
 
 _SENTENCE_SPLIT = re.compile(r"(?<=[。！？；!?;])")
+_HAN_PATTERN = re.compile(r"[\u4e00-\u9fff]")
 
 
 @dataclass(frozen=True)
@@ -31,6 +32,9 @@ class Chunk:
     page_start: int
     page_end: int
     image_refs: tuple[dict, ...]
+    # 版面结构判定的低质量标记：无标题区域、含图片区域、有效汉字不足阈值。
+    # 只打标记不丢弃，检索侧按查询级条件排除。
+    low_quality: bool = False
 
 
 def make_chunk_id(game_id: str, checksum: str, section_path: str, chunk_index: int) -> str:
@@ -144,19 +148,45 @@ def _pack(
     return groups
 
 
+def _is_short(section: Section, min_tokens: int) -> bool:
+    return _section_tokens(section) < min_tokens
+
+
+def _nearest(result: list[Section], *, parent_path: str, min_tokens: int) -> Section | None:
+    """文档顺序在前的最近同父兄弟节；它本身过短时视为没有可并入的兄弟节。"""
+    for candidate in reversed(result):
+        if candidate.parent_path == parent_path and candidate.path != parent_path:
+            return candidate if not _is_short(candidate, min_tokens) else None
+    return None
+
+
+def _parent(result: list[Section], section: Section) -> Section | None:
+    for candidate in reversed(result):
+        if candidate.path == section.parent_path:
+            return candidate
+    return None
+
+
 def _merge_short_sections(sections: list[Section], min_tokens: int) -> list[Section]:
+    """过短章节合并，只在同一父节范围内处理。
+
+    第一步把「同父且相邻的连续短节」成组合并为父路径块；第二步把剩余孤立短节
+    并入文档顺序在前、长度达到下限的同父兄弟节，没有则并入父节，都没有则保持独立。
+    根级章节（没有父节）不参与合并。
+    """
     flat = flatten(sections)
     merged: list[Section] = []
+    grouped: list[bool] = []
     index = 0
     while index < len(flat):
         section = flat[index]
-        if _section_tokens(section) < min_tokens:
+        if section.parent_path and _is_short(section, min_tokens):
             end = index
             group = [section]
             while (
                 end + 1 < len(flat)
                 and flat[end + 1].parent_path == section.parent_path
-                and _section_tokens(flat[end + 1]) < min_tokens
+                and _is_short(flat[end + 1], min_tokens)
             ):
                 end += 1
                 group.append(flat[end])
@@ -164,17 +194,45 @@ def _merge_short_sections(sections: list[Section], min_tokens: int) -> list[Sect
                 merged.append(
                     Section(
                         title=section.title,
-                        path=section.parent_path or section.path,
+                        path=section.parent_path,
                         parent_path=section.parent_path,
                         level=section.level,
                         regions=[region for item in group for region in item.regions],
                     )
                 )
+                grouped.append(True)
                 index = end + 1
                 continue
         merged.append(section)
+        grouped.append(False)
         index += 1
-    return merged
+
+    result: list[Section] = []
+    pending: dict[int, list] = {}
+    for position, section in enumerate(merged):
+        if grouped[position] or not section.parent_path or not _is_short(section, min_tokens):
+            result.append(section)
+            continue
+        target = _nearest(result, parent_path=section.parent_path, min_tokens=min_tokens)
+        if target is None:
+            target = _parent(result, section)
+        if target is None:
+            result.append(section)
+            continue
+        # 只移动章节自身的区域；合并后章节路径取被并入方。
+        pending.setdefault(id(target), []).extend(section.regions)
+    return [
+        section
+        if id(section) not in pending
+        else Section(
+            title=section.title,
+            path=section.path,
+            parent_path=section.parent_path,
+            level=section.level,
+            regions=[*section.regions, *pending[id(section)]],
+        )
+        for section in result
+    ]
 
 
 def split_sections(
@@ -186,6 +244,7 @@ def split_sections(
     min_tokens: int,
     target_tokens: int,
     overlap_ratio: float,
+    low_quality_max_han: int = 20,
 ) -> list[Chunk]:
     """把章节树切分为切块列表。"""
     overlap_tokens = max(0, int(target_tokens * overlap_ratio))
@@ -197,6 +256,7 @@ def split_sections(
             if not text.strip():
                 continue
             pages = [unit.page for unit in group]
+            region_types = {unit.region_type for unit in group}
             image_refs = tuple(
                 {
                     "page": unit.page,
@@ -215,6 +275,11 @@ def split_sections(
                     page_start=min(pages),
                     page_end=max(pages),
                     image_refs=image_refs,
+                    low_quality=(
+                        "title" not in region_types
+                        and "figure" in region_types
+                        and len(_HAN_PATTERN.findall(text)) < low_quality_max_han
+                    ),
                 )
             )
     return chunks
