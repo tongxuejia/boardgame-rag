@@ -94,6 +94,27 @@ data/
   logs/app.jsonl   # JSON lines 运行日志
 ```
 
+## 离线评测
+
+评测底座用固定黄金集反复跑出同一份数字，不依赖 LLM、不启动服务。运行前 MUST 无入库写入：
+命令会把 `data/qdrant` 复制到临时目录后只读批跑，结束后删除临时目录，不改项目 `data/`。
+
+```powershell
+# 只核对证据锚点是否仍在索引里（改切块规则后先跑这个）
+.\.venv\Scripts\python.exe scripts\evaluate_retrieval.py --check-golden
+
+# 完整批跑，落存档与报告
+.\.venv\Scripts\python.exe scripts\evaluate_retrieval.py `
+  --golden eval\golden\retrieval.json `
+  --json eval\results\2026-12-16-carpe-diem.json `
+  --report eval\evaluation-baseline.md
+```
+
+- 黄金集：`eval/golden/retrieval.json`（问题 + 问法标签 + 证据锚点 + 答案要点 + 应拒答标记），文件名不绑定某款游戏，评测哪款游戏由文件内的 `game_id` 决定。锚点必须是索引切块里真实出现的短句，不能用规则原文；未命中默认终止批跑，`--allow-unmatched` 放行并把这些题移出检索指标分母。
+- 答案存档：`--answers eval\answers\<date>-<game>.json`，格式 `{"题目 id": "系统真实回答"}`，由人工在网页真实提问后存档。不提供时报告的要点覆盖率标注「未采集」，不记为 0。改了提示词、模型或喂给模型的上下文后需要换答案文件；只改检索或切块不必换答案（但切块改动要先跑 `--check-golden`）。
+- 指标口径：`Recall@1/3/5`、`MRR@5` 一律按前 5 计算，`--candidate-limit`（默认 20）只用于在明细里记录实际排名；拒答判定只用前 `top_k` 条最高分与 `similarity_threshold` 比较，与线上一致。
+- 与 `scripts/evaluate.py` 的区别：后者是页级旧指标（前 5 命中证据页 + 页码准确率），读 `eval/azul_eval.json` 并直接打开项目索引；本命令以切块级锚点为准、带可比快照，两份存档能否直接比较由 `comparable_key` 判定（忽略生成时间与代码版本）。
+
 ## 测试
 
 ```powershell

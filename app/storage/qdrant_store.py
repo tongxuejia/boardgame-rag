@@ -141,6 +141,41 @@ class QdrantStore:
             for point in response.points
         ]
 
+    def scroll_chunks(
+        self, game_id: str | None = None, *, batch_size: int = 256
+    ) -> list[dict[str, Any]]:
+        """只读分页读取切块；game_id 为 None 时读全库。"""
+        scroll_filter = None
+        if game_id is not None:
+            scroll_filter = Filter(
+                must=[FieldCondition(key="game_id", match=MatchValue(value=game_id))]
+            )
+        rows: list[dict[str, Any]] = []
+        offset = None
+        while True:
+            points, offset = self._client.scroll(
+                collection_name=self._collection,
+                scroll_filter=scroll_filter,
+                limit=batch_size,
+                offset=offset,
+                with_payload=True,
+                with_vectors=False,
+            )
+            for point in points:
+                payload = dict(point.payload or {})
+                rows.append(
+                    {
+                        "id": str(point.id),
+                        "text": str(payload.get("text", "")),
+                        "low_quality": bool(payload.get("low_quality", False)),
+                        "checksum": str(payload.get("checksum", "")),
+                        "game_id": str(payload.get("game_id", "")),
+                    }
+                )
+            if offset is None:
+                break
+        return rows
+
     def count(self) -> int:
         return int(self._client.count(collection_name=self._collection, exact=True).count)
 

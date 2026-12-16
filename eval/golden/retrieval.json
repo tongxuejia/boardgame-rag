@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "game_id": "37d613f8caa94543946ee33038739bbb",
+  "game_name": "活在当下",
+  "items": [
+    {
+      "id": "q01",
+      "question": "遊戲配件裡有多少顆旗幟指示物？",
+      "question_type": "count",
+      "should_refuse": false,
+      "evidence_anchors": ["36顆 旗幟指示物"],
+      "key_points": ["36 顆"]
+    },
+    {
+      "id": "q02",
+      "question": "遊戲裡共有多少張噴泉牌？",
+      "question_type": "count",
+      "should_refuse": false,
+      "evidence_anchors": ["洗勻24張噴泉牌，面朝下疊好"],
+      "key_points": ["24 張"]
+    },
+    {
+      "id": "q03",
+      "question": "最終計分時，倉庫裡剩下的物資怎麼算分？",
+      "question_type": "scoring",
+      "should_refuse": false,
+      "evidence_anchors": ["除以二，獲得那分數，向下取整"],
+      "key_points": ["除以二", "向下取整"]
+    },
+    {
+      "id": "q04",
+      "question": "4 人遊戲的計分階段有幾個可以放置指示物的位置？",
+      "question_type": "count",
+      "should_refuse": false,
+      "evidence_anchors": ["4人遊戲17個"],
+      "key_points": ["17 個"]
+    },
+    {
+      "id": "q05",
+      "question": "遊戲開始時由誰拿取起始玩家標記？",
+      "question_type": "fact",
+      "should_refuse": false,
+      "evidence_anchors": ["出生年份距公元前1年最遠的玩家"],
+      "key_points": ["最年輕的玩家"]
+    },
+    {
+      "id": "q06",
+      "question": "起始玩家會拿取多少分的分數牌？",
+      "question_type": "fact",
+      "should_refuse": false,
+      "evidence_anchors": ["起始玩家拿取共8分的分數牌"],
+      "key_points": ["8 分"]
+    },
+    {
+      "id": "q07",
+      "question": "一輪之中每位玩家各執行幾個回合？",
+      "question_type": "fact",
+      "should_refuse": false,
+      "evidence_anchors": ["每位玩家都執行了七個回合"],
+      "key_points": ["七個回合"]
+    },
+    {
+      "id": "q08",
+      "question": "建築規則裡，玩家拿取的第一塊板塊必須放到哪裡？",
+      "question_type": "procedure",
+      "should_refuse": false,
+      "evidence_anchors": ["有鏟子圖案的格子"],
+      "key_points": ["鏟子圖案"]
+    },
+    {
+      "id": "q09",
+      "question": "在印有旗幟的格子放置建築物板塊會有什麼效果？",
+      "question_type": "procedure",
+      "should_refuse": false,
+      "evidence_anchors": ["把旗幟紀錄表上自己的玩家指示物右移1格"],
+      "key_points": ["右移 1 格"]
+    },
+    {
+      "id": "q10",
+      "question": "輪到自己回合時，棋子可以停在原地不動嗎？",
+      "question_type": "procedure",
+      "should_refuse": false,
+      "evidence_anchors": ["棋子必須移動，不能停留在原地"],
+      "key_points": ["不能停留"]
+    },
+    {
+      "id": "q11",
+      "question": "計分階段中，玩家無法達成條件的得分牌會被怎麼處理？",
+      "question_type": "scoring",
+      "should_refuse": false,
+      "evidence_anchors": ["每張不能符合條件的得分牌被扣4分"],
+      "key_points": ["扣 4 分"]
+    },
+    {
+      "id": "q12",
+      "question": "今天北京的天气怎么样？",
+      "question_type": "refusal",
+      "should_refuse": true,
+      "evidence_anchors": [],
+      "key_points": []
+    },
+    {
+      "id": "q13",
+      "question": "這款桌遊的電子版在哪裡購買？",
+      "question_type": "refusal",
+      "should_refuse": true,
+      "evidence_anchors": [],
+      "key_points": []
+    },
+    {
+      "id": "q14",
+      "question": "這盒桌遊在台灣的售價是多少錢？",
+      "question_type": "refusal",
+      "should_refuse": true,
+      "evidence_anchors": [],
+      "key_points": []
+    },
+    {
+      "id": "q15",
+      "question": "這款遊戲出過哪些擴展包或續作？",
+      "question_type": "refusal",
+      "should_refuse": true,
+      "evidence_anchors": [],
+      "key_points": []
+    },
+    {
+      "id": "q16",
+      "question": "出版商在台灣的客服電話是多少？",
+      "question_type": "refusal",
+      "should_refuse": true,
+      "evidence_anchors": [],
+      "key_points": []
+    },
+    {
+      "id": "q17",
+      "question": "這款遊戲有出日文版或英文版規則書嗎？",
+      "question_type": "refusal",
+      "should_refuse": true,
+      "evidence_anchors": [],
+      "key_points": []
+    },
+    {
+      "id": "q18",
+      "question": "官方錦標賽的賽制與計分方式是什麼？",
+      "question_type": "refusal",
+      "should_refuse": true,
+      "evidence_anchors": [],
+      "key_points": []
+    },
+    {
+      "id": "q19",
+      "question": "這些木質指示物是用什麼木材做的？",
+      "question_type": "refusal",
+      "should_refuse": true,
+      "evidence_anchors": [],
+      "key_points": []
+    }
+  ]
+}

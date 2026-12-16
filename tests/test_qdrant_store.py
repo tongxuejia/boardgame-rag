@@ -139,6 +139,50 @@ def test_query_falls_back_to_low_quality_when_all_low_quality(store: QdrantStore
     assert all(hit.payload["game_id"] == "test-game" for hit in hits)
 
 
+def test_scroll_chunks_returns_texts_and_flags(store: QdrantStore) -> None:
+    normal_id = str(uuid.uuid4())
+    low_id = str(uuid.uuid4())
+    store.upsert(
+        [
+            ChunkPoint(
+                id=normal_id,
+                vector=[1.0, 0.0, 0.0],
+                payload={**_payload("正常甲"), "low_quality": False},
+            ),
+            ChunkPoint(
+                id=low_id,
+                vector=[1.0, 0.0, 0.0],
+                payload={**_payload("圖註噪聲"), "low_quality": True},
+            ),
+        ]
+    )
+
+    rows = {row["id"]: row for row in store.scroll_chunks("test-game")}
+    assert set(rows) == {normal_id, low_id}
+    assert rows[normal_id]["text"] == "正常甲"
+    assert rows[normal_id]["low_quality"] is False
+    assert rows[low_id]["low_quality"] is True
+    assert rows[normal_id]["checksum"] == "abc"
+
+
+def test_scroll_chunks_filters_by_game(store: QdrantStore) -> None:
+    store.upsert(
+        [
+            ChunkPoint(
+                id=str(uuid.uuid4()), vector=[1.0, 0.0, 0.0], payload=_payload("甲", game_id="game-a")
+            ),
+            ChunkPoint(
+                id=str(uuid.uuid4()), vector=[1.0, 0.0, 0.0], payload=_payload("乙", game_id="game-b")
+            ),
+        ]
+    )
+
+    assert [row["text"] for row in store.scroll_chunks("game-a")] == ["甲"]
+    assert [row["text"] for row in store.scroll_chunks("game-b")] == ["乙"]
+    # 不带 game_id 时读全库，评测用它列出库内实际存在的 game_id
+    assert {row["game_id"] for row in store.scroll_chunks(None)} == {"game-a", "game-b"}
+
+
 def test_query_exclusion_keeps_game_isolation(store: QdrantStore) -> None:
     store.upsert(
         [
