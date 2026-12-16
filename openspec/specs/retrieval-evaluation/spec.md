@@ -1,6 +1,10 @@
-# Spec Delta
+# retrieval-evaluation Specification
 
-## ADDED Requirements
+## Purpose
+
+为检索质量迭代提供可重复、可量化、可比较的离线评测能力：按黄金集核对证据锚点、批跑检索与拒答指标、输出带可比标识的存档与报告，作为检索类改动的回归闸门。
+
+## Requirements
 
 ### Requirement: 黄金集结构与加载校验
 系统 SHALL 支持按 JSON 黄金集文件声明评测题集。每个题目 MUST 包含 `id`、`question`、`question_type`、`should_refuse`；可回答题目 MUST 提供非空 `evidence_anchors` 与 `key_points`；应拒答题目 MUST 使用 `question_type=refusal`，且 `evidence_anchors` 与 `key_points` 均为空；同一文件内 `id` MUST 唯一；`question_type` MUST 取值于 `fact`、`count`、`procedure`、`scoring`、`refusal`。非法黄金集 MUST 被拒绝加载，并给出含题目 `id` 或字段名的可读错误，MUST NOT 在缺字段时用空值继续评测。

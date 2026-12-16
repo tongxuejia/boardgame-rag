@@ -39,4 +39,4 @@
 - [x] 7.1 `README.md` 增补评测小节：黄金集与答案存档位置、新命令示例、换答案文件的时机、与 `scripts/evaluate.py`（页级历史指标）的区别
 - [x] 7.2 用 `openspec-scenario-verify` 阶段 B 补齐 `gap`、把场景状态从 `red` 更新为 `covered`，并把全量 `pytest` 输出记入 `verification.md`：`.\.venv\Scripts\python.exe -m pytest -q --tb=short -rf`
 - [x] 7.3 运行 `openspec validate "retrieval-evaluation-baseline" --strict` 与 `openspec validate --all --strict`，输出记入 `verification.md`
-- [ ] 7.4 归档后回填 `openspec/backlog.md`：`BL-001`、`BL-002`、`BL-012` 的建议改为引用本评测入口，并新增后续项（答案文本采集流程、卡卡颂黄金集、阈值扫描表）
+- [x] 7.4 归档后回填 `openspec/backlog.md`：`BL-001`、`BL-002`、`BL-012` 的建议改为引用本评测入口，并新增后续项（答案文本采集流程、卡卡颂黄金集、阈值扫描表）
