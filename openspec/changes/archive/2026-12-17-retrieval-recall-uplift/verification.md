@@ -89,7 +89,7 @@
 
 | 场景 | 层级 | 覆盖测试/方式 | 状态 | 证据 |
 | --- | --- | --- | --- | --- |
-| 非法融合权重被拒绝启动（L135） | unit | `tests/test_config.py::test_config_rejects_negative_or_nonfinite_weight` 的 6 个参数化用例（`rrf_dense_weight`/`rrf_lexical_weight` 两字段 × 负值/NaN/无穷，参数表见 [test_config.py L85-95](../../../tests/test_config.py#L85-L95)），每个用例均断言 `ValidationError` 文本含对应字段名 | covered | pytest-full.log |
+| 非法融合权重被拒绝启动（L135） | unit | `tests/test_config.py::test_config_rejects_negative_or_nonfinite_weight` 的 6 个参数化用例（`rrf_dense_weight`/`rrf_lexical_weight` 两字段 × 负值/NaN/无穷，参数表见 [test_config.py L85-95](../../../../tests/test_config.py#L85-L95)），每个用例均断言 `ValidationError` 文本含对应字段名 | covered | pytest-full.log |
 | 候选深度小于 top_k 被拒绝启动（L139） | unit | `test_config_rejects_candidate_limit_below_top_k` | covered | pytest-full.log |
 | 未配置新参数时使用合法默认值（L143） | unit | `test_retrieval_config_defaults`（candidate_limit=20、两权重=1.0） | covered | pytest-full.log |
 
@@ -162,7 +162,7 @@
 
 ### 6.4 混合跑（默认等权 1.0/1.0）
 
-- 产物：[eval/results/2026-12-16-carpe-diem-hybrid.json](../../../eval/results/2026-12-16-carpe-diem-hybrid.json)、[eval/evaluation-baseline-hybrid.md](../../../eval/evaluation-baseline-hybrid.md)；控制台日志 [6.4-hybrid-run.log](./evidence/6.4-hybrid-run.log)。
+- 产物：[eval/results/2026-12-16-carpe-diem-hybrid.json](../../../../eval/results/2026-12-16-carpe-diem-hybrid.json)、[eval/evaluation-baseline-hybrid.md](../../../../eval/evaluation-baseline-hybrid.md)；控制台日志 [6.4-hybrid-run.log](./evidence/6.4-hybrid-run.log)。
 - 汇总：`Recall@1=0.3636 Recall@3=1.0000 Recall@5=1.0000 MRR@5=0.6515`，拒答 `1/7/0/11` 不变，要点覆盖 `0.8182`，锚点未命中 0；可比标识 `9929d7df`，快照 `routes=["dense","lexical"]`、两权重均为 `1.0`。
 
 ### 6.5 输入快照前置核对 + 逐题回归（全部 PASS）
@@ -186,11 +186,19 @@
 - **q06**（`起始玩家會拿取多少分的分數牌？`，显式传 `game_id=37d613f8…`）：SSE 序列 `game → 29×delta → source(5 条) → done`；拼接回答明确「起始玩家拿取 **8 分**的分數牌」并补充 2/3/4 人规则；来源含第 3 页「遊戲設置 > 每位玩家拿取：」与第 10–11 页相关章节；`retrieval_complete` 日志 `chunks=5 best_score=0.7141 route_counts={"dense":20,"lexical":20}`。
 - **q12**（应拒答题「今天北京的天气怎么样？」）：SSE 序列 `game → refusal(NO_RELEVANT_CONTENT) → done`；日志 `best_score=0.308 route_counts={"dense":20,"lexical":0}`，低于 0.39 阈值且词法路无候选，走既有拒答。
 - 证据文件：[7.4-summary.txt](./evidence/7.4-summary.txt)（可读拼接与来源页码）、[7.4-q06.sse.txt](./evidence/7.4-q06.sse.txt)、[7.4-q12.sse.txt](./evidence/7.4-q12.sse.txt)、[7.4-server-log-excerpt.jsonl](./evidence/7.4-server-log-excerpt.jsonl)（request_id 贯穿）。
-- E2E 过程发现并修复一个可观测性缺口：`retrieval_complete` 新增的 `route_counts`/`top_chunks` 最初被 [app/logging_setup.py](../../../app/logging_setup.py) 的 JSON 字段白名单丢弃；已把两字段加入 `_EXTRA_FIELDS`，并在 `tests/test_answer.py::test_retrieval_complete_log_records_route_counts` 中增加 `JsonFormatter` 落盘断言，修复后重跑全量 **290 passed** 并重新采集了上述日志。
+- E2E 过程发现并修复一个可观测性缺口：`retrieval_complete` 新增的 `route_counts`/`top_chunks` 最初被 [app/logging_setup.py](../../../../app/logging_setup.py) 的 JSON 字段白名单丢弃；已把两字段加入 `_EXTRA_FIELDS`，并在 `tests/test_answer.py::test_retrieval_complete_log_records_route_counts` 中增加 `JsonFormatter` 落盘断言，修复后重跑全量 **290 passed** 并重新采集了上述日志。
 - 本期无前端代码改动，按 tasks 7.4 约定以 API/SSE + JSON 日志替代浏览器截图。
+
+## 归档记录（2026-12-17）
+
+- 维护者完成文档/证据审查并确认方案 A：在推送/建 PR 与 backlog 回填之前，先在 `change/retrieval-recall-uplift` 分支本地归档（沿用基线变更归档提交先于合并的仓库先例）；OpenSpec CLI 的 30/34 任务计数警告（8.1–8.4 未完成）已经维护者明确确认，仅勾选有实际命令与移动结果为证的 8.2。
+- delta 已智能合并到主规格：[rule-retrieval/spec.md](../../../specs/rule-retrieval/spec.md) 合并 6 条 ADDED + 1 条 MODIFIED（共 12 个需求），[retrieval-evaluation/spec.md](../../../specs/retrieval-evaluation/spec.md) 合并 4 条 MODIFIED（共 8 个需求）；主规格无 `## ADDED/MODIFIED/... Requirements` 残留，`openspec validate --specs --strict` → 9 passed, 0 failed。
+- change 目录移动到 [archive/2026-12-17-retrieval-recall-uplift/](./)（本文件内指向仓库根 `app/`、`tests/`、`eval/` 的相对链接深度已同步增加一级）；归档后 `openspec validate --all --strict` → **9 passed, 0 failed**（活动 changes 为空，仅 9 个主规格 item），完整输出与「按 change 名称校验返回 Unknown item 属预期」的说明追加于 [gate-output.log](./gate-output.log) 末段。
+- 归档前已形成 3 个本地提交：`2f8060f`（实现+测试）、`ce49287`（混合评测产物）、`0894878`（change 文档与证据）；主规格同步与目录移动作为第 4 个归档提交。
+- 剩余交付项：8.1 推送分支并创建 PR（目标分支待维护者确认：直接指向 `main` 会包含基线分支 2 个未合并提交，或堆叠到 `change/retrieval-evaluation-baseline`）、8.3 回填 `openspec/backlog.md`、8.4 合并并同步推送 `main`；均未执行、等待授权。
 
 ## 结论
 
-- 两份 spec 的全部 `unit`/`api` 场景均映射到自动化测试且状态为 `covered`（最终全量 290 passed，strict 校验 10 项全过）；tasks 6.2–6.6 的真实模型评测与 task 7.4 的服务级 SSE 证据均已取得并归档。
+- 两份 spec 的全部 `unit`/`api` 场景均映射到自动化测试且状态为 `covered`（最终全量 290 passed；归档前 change+主规格 strict 为 10 项全过，归档后活动校验项为 9 个主规格、9 项全过）；tasks 6.2–6.6 的真实模型评测与 task 7.4 的服务级 SSE 证据均已取得并随归档目录保存。
 - 唯一未执行的条件项 6.7 因等权一次达标而无需触发。
-- 剩余仅 tasks 8.x（提交/PR、`openspec archive`、backlog 回填、合并推送），按 AGENTS.md 与 change 流程需维护者明确授权后执行；当前所有改动均未提交。
+- 实现、评测、证据与归档动作均已在本地提交/落盘；8.1 推送与 PR、8.3 backlog 回填、8.4 合并推送仍需维护者明确授权。

@@ -64,3 +64,33 @@ PS> openspec validate --all --strict
 ✓ spec/rule-retrieval
 ✓ spec/web-console
 Totals: 10 passed, 0 failed (10 items)
+
+=== archive sync validation (2026-12-17, before move) ===
+PS> openspec validate --specs --strict
+✓ spec/answer-generation
+✓ spec/answer-sourcing
+✓ spec/document-ingestion
+✓ spec/game-catalog
+✓ spec/game-resolution
+✓ spec/query-refusal
+✓ spec/retrieval-evaluation
+✓ spec/rule-retrieval
+✓ spec/web-console
+Totals: 9 passed, 0 failed (9 items)
+
+=== post-archive strict re-run after move + main-spec sync (2026-12-17) ===
+note: change 已移动到 openspec/changes/archive/2026-12-17-retrieval-recall-uplift/，不再是活动 item；归档前最后一次 change strict 见上方 2026-12-17 “review doc/evidence fixes” 块（Change ... is valid）。归档后按名称或 archive 路径校验 change 返回 “Unknown item” 属预期：CLI 不把 archive 目录当作可校验 item。
+PS> openspec validate --all --strict
+✓ spec/answer-generation
+✓ spec/answer-sourcing
+✓ spec/document-ingestion
+✓ spec/game-catalog
+✓ spec/game-resolution
+✓ spec/query-refusal
+✓ spec/retrieval-evaluation
+✓ spec/rule-retrieval
+✓ spec/web-console
+Totals: 9 passed, 0 failed (9 items)
+PS> openspec list --json
+{ "changes": [], "root": { "path": "E:\\AI\\RAG-learn\\boardgame-rag", "source": "nearest" } }
+main specs synced in same archive operation: openspec/specs/rule-retrieval/spec.md (6 ADDED requirements + 1 MODIFIED; 12 requirements total), openspec/specs/retrieval-evaluation/spec.md (4 MODIFIED requirements; 8 total); no delta operation headers remain in main specs.

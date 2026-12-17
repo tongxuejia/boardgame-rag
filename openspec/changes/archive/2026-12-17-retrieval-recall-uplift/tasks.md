@@ -54,7 +54,7 @@
 ## 8. 交付与归档
 
 - [ ] 8.1 所有实现与红灯测试在 change 分支提交（不提交到 `main`），推送并创建 PR；PR 描述链接 `proposal.md`、`verification.md` 与 evidence 目录
-- [ ] 8.2 维护者审查通过、tasks 全部勾选、pytest 全绿、strict 校验通过、端到端证据入库后，按流程执行 `openspec archive retrieval-recall-uplift` 同步主规格，并再次运行 `openspec validate --all --strict`
+- [x] 8.2 维护者审查通过、tasks 全部勾选、pytest 全绿、strict 校验通过、端到端证据入库后，按流程执行 `openspec archive retrieval-recall-uplift` 同步主规格，并再次运行 `openspec validate --all --strict`（2026-12-17 执行并留证：delta 已同步两份主规格，`openspec validate --specs --strict` 9 passed；change 移至 `openspec/changes/archive/2026-12-17-retrieval-recall-uplift/`；归档后 `openspec validate --all --strict` 9 passed/0 failed、活动 changes 为空，输出见 gate-output.log 末段。说明：维护者选择方案 A，在 8.1 推送/PR 与 8.3/8.4 完成前先行本地归档；CLI 报告 30/34（8.1–8.4 未完成）警告已经维护者明确确认，8.1/8.3/8.4 无完成证据故保持未勾）
 - [ ] 8.3 归档后回填 `openspec/backlog.md`：`BL-012` 在保留历史结论的前提下追加状态演进（混合召回已实现并按本次验收结果记录，若结论为默认关闭则如实写明）；`BL-001`、`BL-019` 引用新 hybrid 存档、逐题排名对比与权重扫描数据；更新或删除「已声明但未实施的方向」中「BM25 / 混合检索（当前仅 dense + 预留融合步骤）」一行，避免与已归档能力矛盾
 - [ ] 8.4 按仓库流程合并 PR 并同步推送 `main`（含归档后的 openspec 目录与 evidence）
 
