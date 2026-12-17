@@ -15,7 +15,6 @@ from typing import Any, Iterator, Mapping, Sequence
 from app.config import PROJECT_ROOT, Settings
 from app.evaluation.golden import GoldenSet, check_anchors
 from app.evaluation.metrics import (
-    best_score_within,
     first_evidence_rank,
     key_point_coverage,
     matched_anchors,
@@ -25,8 +24,6 @@ from app.evaluation.metrics import (
 )
 from app.retrieval.base import Retriever
 from app.retrieval.fusion import fuse
-
-DENSE_ROUTE = "dense"
 
 
 class EvaluationError(RuntimeError):
@@ -110,14 +107,21 @@ def evaluate(
     }
 
     details: list[dict[str, Any]] = []
+    observed_routes: set[str] = set()
     for item in golden.items:
         route_results = retriever.retrieve(
             item.question, candidate_limit, game_id=target_game_id
         )
-        hits = fuse(route_results, candidate_limit)
-        scores = [hit.score for hit in hits]
+        observed_routes.update(route_results.routes.keys())
+        hits = fuse(
+            route_results,
+            candidate_limit,
+            dense_weight=settings.rrf_dense_weight,
+            lexical_weight=settings.rrf_lexical_weight,
+        )
         texts = [hit.text for hit in hits]
-        best_score = best_score_within(scores, settings.top_k)
+        # 拒答判定只使用 dense 路自身排序前 top_k 的原始分窗口。
+        best_score = route_results.dense_best(settings.top_k)
         excluded = item.id in unmatched_ids
 
         rank: int | None = None
@@ -222,7 +226,9 @@ def evaluate(
             "candidate_limit": candidate_limit,
             "similarity_threshold": settings.similarity_threshold,
             "embedding_model": Path(settings.embedding_model_path).name,
-            "routes": [DENSE_ROUTE],
+            "routes": sorted(observed_routes),
+            "rrf_dense_weight": settings.rrf_dense_weight,
+            "rrf_lexical_weight": settings.rrf_lexical_weight,
         },
         "answers": {
             "path": answers_path,
@@ -284,7 +290,9 @@ def render_report(document: Mapping[str, Any]) -> str:
         f"low_quality_max_han {params['low_quality_max_han']}",
         f"- 检索参数：top_k {retrieval['top_k']}，candidate_limit {retrieval['candidate_limit']}，"
         f"similarity_threshold {retrieval['similarity_threshold']}，"
-        f"embedding {retrieval['embedding_model']}，routes {'/'.join(retrieval['routes'])}",
+        f"embedding {retrieval['embedding_model']}，routes {'/'.join(retrieval['routes'])}，"
+        f"rrf_dense_weight {retrieval['rrf_dense_weight']}，"
+        f"rrf_lexical_weight {retrieval['rrf_lexical_weight']}",
     ]
     if answers["path"]:
         lines.append(
@@ -327,8 +335,9 @@ def render_report(document: Mapping[str, Any]) -> str:
             f"| 误拒率 | {_fmt_rate(refusal['false_rate'])} |",
             f"| 判定准确率 | {_fmt_rate(refusal['accuracy'])} |",
             "",
-            f"> 判定规则：只用前 {retrieval['top_k']} 条结果的最高分与 "
-            "similarity_threshold 比较；生成层拒答（system prompt 兜底）不在本表内。",
+            f"> 判定规则：只用 dense 路自身前 {retrieval['top_k']} 条原始分的最高分与 "
+            "similarity_threshold 比较，融合分与字面路分数不参与判定；"
+            "生成层拒答（system prompt 兜底）不在本表内。",
             "",
             "## 按问法分组",
             "",

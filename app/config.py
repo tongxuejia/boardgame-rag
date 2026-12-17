@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+import math
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import Field, ValidationError
+from pydantic import Field, ValidationError, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -32,6 +33,9 @@ class Settings(BaseSettings):
     paddle_pdx_cache_home: Path | None = None
     data_dir: Path = PROJECT_ROOT / "data"
     top_k: int = Field(5, ge=1)
+    retrieval_candidate_limit: int = Field(20, ge=1)
+    rrf_dense_weight: float = Field(1.0, ge=0.0)
+    rrf_lexical_weight: float = Field(1.0, ge=0.0)
     retrieval_timeout_seconds: float = Field(15.0, gt=0)
     llm_timeout_seconds: float = Field(120.0, gt=0)
     max_upload_mb: int = Field(50, ge=1)
@@ -45,6 +49,20 @@ class Settings(BaseSettings):
     chunk_overlap_ratio: float = Field(0.125, ge=0.0, lt=1.0)
     low_quality_max_han: int = Field(20, ge=1)
     refusal_message: str = "资料库中没有找到相关规则，无法回答这个问题。"
+
+    @model_validator(mode="after")
+    def _validate_retrieval_ranges(self) -> "Settings":
+        for field_name in ("rrf_dense_weight", "rrf_lexical_weight"):
+            value = getattr(self, field_name)
+            if not math.isfinite(value):
+                raise ValueError(f"{field_name} 必须为有限数值（拒绝 NaN 与无穷值）")
+        if self.retrieval_candidate_limit < self.top_k:
+            raise ValueError(
+                "retrieval_candidate_limit 必须不小于 top_k"
+                f"（当前 retrieval_candidate_limit={self.retrieval_candidate_limit}, "
+                f"top_k={self.top_k}）"
+            )
+        return self
 
     @property
     def pdx_cache_home(self) -> Path:

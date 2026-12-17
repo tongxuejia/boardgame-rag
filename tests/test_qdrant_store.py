@@ -163,6 +163,8 @@ def test_scroll_chunks_returns_texts_and_flags(store: QdrantStore) -> None:
     assert rows[normal_id]["low_quality"] is False
     assert rows[low_id]["low_quality"] is True
     assert rows[normal_id]["checksum"] == "abc"
+    assert rows[normal_id]["section_path"] == "第一章 > 1.1 设置"
+    assert rows[low_id]["section_path"] == "第一章 > 1.1 设置"
 
 
 def test_scroll_chunks_filters_by_game(store: QdrantStore) -> None:

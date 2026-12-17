@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 
 from app.errors import AppError, ErrorCode
 from app.games import DocumentRecord, Game
+from app.retrieval.hybrid import rebuild_lexical_index
 from app.services import Services
 
 router = APIRouter(prefix="/api", tags=["游戏与资料"])
@@ -126,3 +127,5 @@ def delete_document(request: Request, document_id: str) -> None:
     services.store.delete_by_game_checksum(document.game_id, document.checksum)
     services.games.delete_document(document_id)
     _remove_document_archives(services, document)
+    # 删除主操作已提交；词法索引重建失败只记录日志，不回滚删除。
+    rebuild_lexical_index(services.retriever)

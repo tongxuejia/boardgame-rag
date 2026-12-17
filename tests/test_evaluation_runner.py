@@ -348,6 +348,8 @@ def test_snapshot_fields_present(tmp_path: Path) -> None:
         "similarity_threshold",
         "embedding_model",
         "routes",
+        "rrf_dense_weight",
+        "rrf_lexical_weight",
     }
     assert set(snapshot["code"]) == {"revision", "dirty"}
     assert snapshot["generated_at"] == "2026-12-16T00:00:00+00:00"
@@ -480,3 +482,166 @@ def test_report_group_metrics_mark_sample_size(tmp_path: Path) -> None:
     report = render_report(document)
     assert "题数" in report
     assert "仅供参考" in report
+
+
+# ---------- retrieval-recall-uplift：路由/权重快照、dense 判定窗口、融合排名 ----------
+
+
+class TwoRouteRetriever:
+    """按问题返回 dense + lexical 两路预设命中。"""
+
+    def __init__(
+        self,
+        dense_table: dict[str, list[ScoredChunk]],
+        lexical_table: dict[str, list[ScoredChunk]] | None = None,
+    ) -> None:
+        self.dense_table = dense_table
+        self.lexical_table = lexical_table or {}
+
+    def retrieve(self, query: str, limit: int, *, game_id: str) -> RouteResults:
+        return RouteResults(
+            routes={
+                "dense": list(self.dense_table.get(query, []))[:limit],
+                "lexical": list(self.lexical_table.get(query, []))[:limit],
+            }
+        )
+
+
+def _evaluate_with(tmp_path, items, retriever, chunks, *, settings=None, **kwargs):
+    golden = _load(tmp_path, items)
+    return evaluate(
+        golden,
+        retriever,
+        settings or make_settings(),
+        chunks,
+        available_game_ids=["game-1"],
+        code_version={"revision": "abc1234", "dirty": False},
+        generated_at="2026-12-16T00:00:00+00:00",
+        **kwargs,
+    )
+
+
+def test_snapshot_records_routes_and_weights(tmp_path: Path) -> None:
+    items, table, chunks = _three_question_case(tmp_path)
+    document, _ = _run(tmp_path, items, table, chunks)
+
+    retrieval = document["snapshot"]["retrieval"]
+    assert retrieval["routes"] == ["dense"]
+    assert retrieval["rrf_dense_weight"] == 1.0
+    assert retrieval["rrf_lexical_weight"] == 1.0
+
+    two_route = TwoRouteRetriever(
+        {"問題一": [_chunk("a1", "證據一 是答案", 0.9)]},
+        {"問題一": [_chunk("l1", "字面命中", 2.0)]},
+    )
+    mixed = _evaluate_with(
+        tmp_path,
+        [_answerable("q01", "問題一", ["證據一"])],
+        two_route,
+        [_scroll("a1", "證據一 是答案"), _scroll("l1", "字面命中")],
+    )
+    assert mixed["snapshot"]["retrieval"]["routes"] == ["dense", "lexical"]
+
+
+def test_refusal_uses_dense_raw_score(tmp_path: Path) -> None:
+    items = [_refusal("q12", "無關問題")]
+    dense = [
+        _chunk("d0", "無關甲", 0.30),
+        _chunk("d1", "無關乙", 0.29),
+        _chunk("d2", "無關丙", 0.28),
+        _chunk("d3", "無關丁", 0.27),
+        _chunk("d4", "無關戊", 0.26),
+        _chunk("d5", "窗外高分", 0.99),
+    ]
+    lexical = [_chunk("l1", "字面高分", 5.0)]
+    retriever = TwoRouteRetriever({"無關問題": dense}, {"無關問題": lexical})
+    settings = make_settings(similarity_threshold=0.39)
+
+    document = _evaluate_with(tmp_path, items, retriever, [_scroll("l1", "字面高分")], settings=settings)
+
+    detail = document["details"][0]
+    assert detail["best_score"] == pytest.approx(0.30)
+    assert detail["predicted_refuse"] is True
+    assert document["summary"]["refusal"]["correct_refusal"] == 1
+
+
+def test_rank_computed_on_fused_candidate_list(tmp_path: Path) -> None:
+    # 证据块 e4 只在 lexical 路；RRF 同分按 chunk_id 排序后位于融合列表第 4。
+    items = [_answerable("q01", "問題一", ["證據詞"])]
+    dense = [_chunk("a1", "無關甲", 0.9), _chunk("d2", "無關乙", 0.8)]
+    lexical = [
+        _chunk("b1", "無關丙", 2.0),
+        _chunk("e4", "證據詞 在這裡", 1.5),
+    ]
+    retriever = TwoRouteRetriever({"問題一": dense}, {"問題一": lexical})
+    chunks = [
+        _scroll("a1", "無關甲"),
+        _scroll("d2", "無關乙"),
+        _scroll("b1", "無關丙"),
+        _scroll("e4", "證據詞 在這裡"),
+    ]
+
+    document = _evaluate_with(tmp_path, items, retriever, chunks)
+
+    detail = document["details"][0]
+    assert detail["first_evidence_rank"] == 4
+    assert [hit["chunk_id"] for hit in detail["top_hits"]] == ["a1", "b1", "d2", "e4"]
+    assert "e4" not in [hit.chunk_id for hit in dense]
+
+
+def test_report_renders_routes_and_weights(tmp_path: Path) -> None:
+    items = [_answerable("q01", "問題一", ["證據一"])]
+    retriever = TwoRouteRetriever(
+        {"問題一": [_chunk("a1", "證據一 是答案", 0.9)]},
+        {"問題一": [_chunk("l1", "字面命中", 2.0)]},
+    )
+    document = _evaluate_with(
+        tmp_path,
+        items,
+        retriever,
+        [_scroll("a1", "證據一 是答案"), _scroll("l1", "字面命中")],
+    )
+
+    report = render_report(document)
+    assert "lexical" in report
+    assert "rrf_dense_weight" in report
+    assert "rrf_lexical_weight" in report
+    assert "1.0" in report
+
+
+def test_comparable_key_changes_with_routes_and_weights(tmp_path: Path) -> None:
+    items, table, chunks = _three_question_case(tmp_path)
+    baseline, _ = _run(tmp_path, items, table, chunks)
+
+    reweighted, _ = _run(
+        tmp_path,
+        items,
+        table,
+        chunks,
+        settings=make_settings(rrf_lexical_weight=0.5),
+    )
+    assert comparable_key(baseline) != comparable_key(reweighted)
+
+    golden = _load(tmp_path, [_answerable("q01", "問題一", ["證據一"])])
+    dense_only = evaluate(
+        golden,
+        TwoRouteRetriever({"問題一": [_chunk("a1", "證據一 是答案", 0.9)]}),
+        make_settings(),
+        [_scroll("a1", "證據一 是答案")],
+        available_game_ids=["game-1"],
+        code_version={"revision": "abc1234", "dirty": False},
+        generated_at="2026-12-16T00:00:00+00:00",
+    )
+    mixed = evaluate(
+        golden,
+        TwoRouteRetriever(
+            {"問題一": [_chunk("a1", "證據一 是答案", 0.9)]},
+            {"問題一": [_chunk("l1", "字面命中", 2.0)]},
+        ),
+        make_settings(),
+        [_scroll("a1", "證據一 是答案"), _scroll("l1", "字面命中")],
+        available_game_ids=["game-1"],
+        code_version={"revision": "abc1234", "dirty": False},
+        generated_at="2026-12-16T00:00:00+00:00",
+    )
+    assert comparable_key(dense_only) != comparable_key(mixed)

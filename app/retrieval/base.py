@@ -47,6 +47,12 @@ class RouteResults:
         scores = [hit.score for hits in self.routes.values() for hit in hits]
         return max(scores) if scores else 0.0
 
+    def dense_best(self, top_k: int) -> float:
+        """dense 路自身有序列表前 top_k 条原始分的最大值；无 dense 命中返回 0.0。"""
+        dense_hits = self.routes.get("dense", ())
+        window = list(dense_hits)[:top_k]
+        return max((hit.score for hit in window), default=0.0)
+
     def all_chunks(self) -> dict[str, ScoredChunk]:
         merged: dict[str, ScoredChunk] = {}
         for hits in self.routes.values():

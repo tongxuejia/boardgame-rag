@@ -87,18 +87,30 @@ def _sources(chunks: list[ScoredChunk]) -> list[dict]:
 class _Retrieval:
     chunks: list[ScoredChunk]
     best_score: float
+    route_counts: dict[str, int]
 
 
 async def _retrieve(services: Services, question: str, game_id: str) -> _Retrieval:
+    settings = services.settings
     route_results = await asyncio.wait_for(
         asyncio.to_thread(
-            services.retriever.retrieve, question, services.settings.top_k, game_id=game_id
+            services.retriever.retrieve,
+            question,
+            settings.retrieval_candidate_limit,
+            game_id=game_id,
         ),
-        timeout=services.settings.retrieval_timeout_seconds,
+        timeout=settings.retrieval_timeout_seconds,
     )
-    chunks = fuse(route_results, services.settings.top_k)
-    best = max((chunk.score for chunk in chunks), default=0.0)
-    return _Retrieval(chunks=chunks, best_score=best)
+    chunks = fuse(
+        route_results,
+        settings.top_k,
+        dense_weight=settings.rrf_dense_weight,
+        lexical_weight=settings.rrf_lexical_weight,
+    )
+    # 拒答判定只使用 dense 路自身排序前 top_k 的原始分窗口，与融合列表无关。
+    best = route_results.dense_best(settings.top_k)
+    route_counts = {name: len(hits) for name, hits in route_results.routes.items()}
+    return _Retrieval(chunks=chunks, best_score=best, route_counts=route_counts)
 
 
 def _game_required(resolution) -> dict:
@@ -186,6 +198,11 @@ async def stream_answer(
             "event": "retrieval_complete",
             "chunks": len(retrieval.chunks),
             "best_score": round(retrieval.best_score, 4),
+            "route_counts": retrieval.route_counts,
+            "top_chunks": [
+                {"chunk_id": chunk.chunk_id, "score": round(chunk.score, 4)}
+                for chunk in retrieval.chunks[:3]
+            ],
             "duration_ms": int((time.perf_counter() - started) * 1000),
         },
     )

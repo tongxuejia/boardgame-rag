@@ -167,6 +167,7 @@ class QdrantStore:
                     {
                         "id": str(point.id),
                         "text": str(payload.get("text", "")),
+                        "section_path": str(payload.get("section_path", "")),
                         "low_quality": bool(payload.get("low_quality", False)),
                         "checksum": str(payload.get("checksum", "")),
                         "game_id": str(payload.get("game_id", "")),

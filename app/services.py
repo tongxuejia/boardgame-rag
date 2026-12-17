@@ -20,7 +20,8 @@ from app.ingestion.service import IngestionService
 from app.llm import LLM, OpenAICompatibleLLM
 from app.pending_repo import PendingUploadRepository
 from app.retrieval.base import Embedder, Retriever
-from app.retrieval.qdrant_retriever import QdrantRetriever
+from app.retrieval.hybrid import HybridRetriever, rebuild_lexical_index
+from app.retrieval.lexical import Bm25Index
 from app.storage.qdrant_store import QdrantStore
 from app.tasks_repo import TaskRepository
 
@@ -65,13 +66,29 @@ def build_services(settings: Settings, *, embedder_factory: Callable[[Settings],
         else LocalEmbedder(settings.embedding_model_path)
     )
     store.ensure_collection(embedder.dimension)
-    retriever = QdrantRetriever(store, embedder)
+    lexical_index = Bm25Index.rebuild(store.scroll_chunks())
+    retriever = HybridRetriever(
+        store,
+        embedder,
+        lexical_index,
+        candidate_limit=settings.retrieval_candidate_limit,
+        dense_weight=settings.rrf_dense_weight,
+        lexical_weight=settings.rrf_lexical_weight,
+    )
     llm = OpenAICompatibleLLM(settings)
     executor = ThreadPoolExecutor(
         max_workers=settings.ingest_workers, thread_name_prefix="ingest"
     )
     indexer = DocumentIndexer(settings, store, embedder)
-    ingestion = IngestionService(settings, tasks, store, indexer, executor, games)
+    ingestion = IngestionService(
+        settings,
+        tasks,
+        store,
+        indexer,
+        executor,
+        games,
+        rebuild_hook=lambda: rebuild_lexical_index(retriever),
+    )
     pending = PendingUploadRepository(settings.sqlite_path)
     page_number_reader = PaddlePageNumberReader(
         lambda: PaddleOcrEngine(settings.pdx_cache_home)

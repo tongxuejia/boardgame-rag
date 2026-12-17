@@ -54,6 +54,76 @@ def test_fusion_two_routes_deduplicates() -> None:
     assert len(ids) == len(set(ids))
 
 
+def test_weight_zero_route_excluded_matches_single_route() -> None:
+    dense_hits = [_chunk("a", 0.8), _chunk("b", 0.5)]
+    results = RouteResults(
+        routes={"dense": dense_hits, "lexical": [_chunk("c", 9.0)]}
+    )
+
+    fused = fuse(results, limit=5, lexical_weight=0.0)
+
+    assert [hit.chunk_id for hit in fused] == ["a", "b"]
+    assert fused[0].score == 0.8
+    assert fused[1].score == 0.5
+
+
+def test_weights_shift_order() -> None:
+    results = RouteResults(
+        routes={
+            "dense": [_chunk("d1", 0.8), _chunk("d2", 0.5)],
+            "lexical": [_chunk("l1", 3.0)],
+        }
+    )
+
+    equal = fuse(results, limit=5)
+    boosted = fuse(results, limit=5, lexical_weight=3.0)
+
+    # 等权时 rank1 同分按 chunk_id 升序，d1 在 l1 前；加大字面权重后 l1 反超。
+    assert [hit.chunk_id for hit in equal][:2] == ["d1", "l1"]
+    assert boosted[0].chunk_id == "l1"
+
+
+def test_equal_weights_unchanged_from_default() -> None:
+    results = RouteResults(
+        routes={
+            "dense": [_chunk("a", 0.8), _chunk("b", 0.5)],
+            "lexical": [_chunk("b", 3.0), _chunk("c", 2.0)],
+        }
+    )
+
+    default = fuse(results, limit=5)
+    explicit = fuse(results, limit=5, dense_weight=1.0, lexical_weight=1.0)
+
+    assert [(hit.chunk_id, hit.score) for hit in default] == [
+        (hit.chunk_id, hit.score) for hit in explicit
+    ]
+
+
+def test_both_weights_zero_returns_empty() -> None:
+    results = RouteResults(
+        routes={"dense": [_chunk("a", 0.8)], "lexical": [_chunk("b", 1.0)]}
+    )
+    assert fuse(results, limit=5, dense_weight=0.0, lexical_weight=0.0) == []
+
+
+def test_fuse_tie_break_by_chunk_id() -> None:
+    results = RouteResults(
+        routes={"dense": [_chunk("b", 0.9)], "lexical": [_chunk("a", 2.0)]}
+    )
+    fused = fuse(results, limit=5)
+    assert [hit.chunk_id for hit in fused] == ["a", "b"]
+
+
+def test_fusion_output_limited_to_top_k() -> None:
+    # 两路各返回 20 条候选，top_k=5 时融合输出必须恰好 5 条且按融合分降序。
+    dense = [_chunk(f"d{i:02d}", 0.9 - i * 0.01) for i in range(20)]
+    lexical = [_chunk(f"l{i:02d}", 5.0 - i * 0.1) for i in range(20)]
+    fused = fuse(RouteResults(routes={"dense": dense, "lexical": lexical}), limit=5)
+    assert len(fused) == 5
+    scores = [hit.score for hit in fused]
+    assert scores == sorted(scores, reverse=True)
+
+
 def test_qdrant_retriever_uses_embedder_and_filters_game(tmp_path: Path) -> None:
     store = QdrantStore(tmp_path / "qdrant")
     store.ensure_collection(3)

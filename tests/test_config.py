@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pytest
+from pydantic import ValidationError
 
 from app.config import ConfigError, Settings, get_settings
 
@@ -72,3 +73,36 @@ def test_threshold_out_of_range_is_rejected() -> None:
             llm_api_key="k",
             llm_model="m",
         )
+
+
+def test_retrieval_config_defaults() -> None:
+    settings = _base_settings()
+    assert settings.retrieval_candidate_limit == 20
+    assert settings.rrf_dense_weight == 1.0
+    assert settings.rrf_lexical_weight == 1.0
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("rrf_dense_weight", -0.1),
+        ("rrf_lexical_weight", -1.0),
+        ("rrf_dense_weight", float("nan")),
+        ("rrf_lexical_weight", float("nan")),
+        ("rrf_dense_weight", float("inf")),
+        ("rrf_lexical_weight", float("-inf")),
+    ],
+)
+def test_config_rejects_negative_or_nonfinite_weight(field: str, value: float) -> None:
+    with pytest.raises(ValidationError) as excinfo:
+        _base_settings(**{field: value})
+    assert field in str(excinfo.value)
+
+
+def test_config_rejects_candidate_limit_below_top_k() -> None:
+    with pytest.raises(ValidationError) as excinfo:
+        _base_settings(top_k=10, retrieval_candidate_limit=5)
+    assert "retrieval_candidate_limit" in str(excinfo.value)
+
+    with pytest.raises(ValidationError):
+        _base_settings(retrieval_candidate_limit=0)

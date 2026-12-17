@@ -8,6 +8,7 @@ import re
 import shutil
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from typing import Callable
 
 from app.config import Settings
 from app.errors import ErrorCode, IngestionError
@@ -42,6 +43,7 @@ class IngestionService:
         indexer: Indexer,
         executor: ThreadPoolExecutor,
         games: GameRepository,
+        rebuild_hook: Callable[[], None] | None = None,
     ) -> None:
         self._settings = settings
         self._tasks = tasks
@@ -49,6 +51,8 @@ class IngestionService:
         self._indexer = indexer
         self._executor = executor
         self._games = games
+        # 提交成功后的词法索引重建钩子；钩子异常不得改变入库任务状态。
+        self._rebuild_hook = rebuild_hook
 
     def submit(self, task_id: str) -> None:
         self._executor.submit(self.process, task_id, request_id_ctx.get())
@@ -113,6 +117,7 @@ class IngestionService:
                 extra={"event": "chunks_indexed", "task_id": task_id, "chunks": count},
             )
             self._tasks.update(task_id, status="success", progress=100)
+            self._invoke_rebuild_hook(task_id)
         except IngestionError as exc:
             logger.error(
                 "task_failed",
@@ -147,6 +152,20 @@ class IngestionService:
                 progress=100,
                 error_code=ErrorCode.INTERNAL_ERROR.value,
                 error_message=f"{type(exc).__name__}: {_public_message(str(exc))}",
+            )
+
+    def _invoke_rebuild_hook(self, task_id: str) -> None:
+        if self._rebuild_hook is None:
+            return
+        try:
+            self._rebuild_hook()
+        except Exception:  # noqa: BLE001
+            logger.exception(
+                "lexical_rebuild_hook_failed",
+                extra={
+                    "event": "lexical_rebuild_hook_failed",
+                    "task_id": task_id,
+                },
             )
 
     def _archive(self, record: TaskRecord) -> tuple[Path, str]:

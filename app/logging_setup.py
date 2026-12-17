@@ -17,6 +17,8 @@ _EXTRA_FIELDS = (
     "status",
     "chunks",
     "best_score",
+    "route_counts",
+    "top_chunks",
     "status_code",
     "duration_ms",
     "error_code",

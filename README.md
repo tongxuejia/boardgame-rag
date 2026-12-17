@@ -47,6 +47,18 @@ PaddleX 版面模型不需要手动下载：首次上传扫描件时会缓存到
 无标题区域、含图片区域且有效汉字低于该阈值的切块只在入库时打 `low_quality` 标记，
 检索时被排除且不占返回名额；全部候选都是低质量时回退返回它们。该标记只对重新入库的资料生效。
 
+混合检索相关可选配置：
+
+| 变量 | 默认值 | 说明 |
+| --- | --- | --- |
+| `RETRIEVAL_CANDIDATE_LIMIT` | `20` | dense 与词法每路各自的候选深度，进入加权 RRF 融合；必须 `>= TOP_K`，否则启动失败 |
+| `RRF_DENSE_WEIGHT` | `1.0` | dense（向量）路在 RRF 融合中的非负有限权重；`0` 表示融合前排除该路 |
+| `RRF_LEXICAL_WEIGHT` | `1.0` | 词法（BM25 二元组）路权重；`0` 表示融合前排除该路，即等价 dense-only |
+
+词法索引在启动时由 SQLite 现存切块重建（含 `section_path` 与正文，跳过低质量块），
+入库成功或删除资料后自动重建刷新；重建失败只记日志、保留上一份可用索引，不影响入库与删除提交。
+拒答阈值仍只比较 dense 路自身前 `TOP_K` 名的原始相似度，融合分与 BM25 分不参与拒答判定。
+
 > `requirements.txt` 将 `paddlepaddle` 锁定在 3.2.x。3.3.x 在 Windows CPU 上会触发
 > oneDNN PIR 属性转换错误，导致版面模型无法推理。
 
@@ -112,7 +124,7 @@ data/
 
 - 黄金集：`eval/golden/retrieval.json`（问题 + 问法标签 + 证据锚点 + 答案要点 + 应拒答标记），文件名不绑定某款游戏，评测哪款游戏由文件内的 `game_id` 决定。锚点必须是索引切块里真实出现的短句，不能用规则原文；未命中默认终止批跑，`--allow-unmatched` 放行并把这些题移出检索指标分母。
 - 答案存档：`--answers eval\answers\<date>-<game>.json`，格式 `{"题目 id": "系统真实回答"}`，由人工在网页真实提问后存档。不提供时报告的要点覆盖率标注「未采集」，不记为 0。改了提示词、模型或喂给模型的上下文后需要换答案文件；只改检索或切块不必换答案（但切块改动要先跑 `--check-golden`）。
-- 指标口径：`Recall@1/3/5`、`MRR@5` 一律按前 5 计算，`--candidate-limit`（默认 20）只用于在明细里记录实际排名；拒答判定只用前 `top_k` 条最高分与 `similarity_threshold` 比较，与线上一致。
+- 指标口径：`Recall@1/3/5`、`MRR@5` 一律按前 5 计算；检索与线上同为 dense + 词法双路加权 RRF，快照记录 `routes`（实际出现候选的路由集合）与 `rrf_dense_weight` / `rrf_lexical_weight`。每路候选深度由 `--candidate-limit` 决定，取值优先级为「显式命令行参数 > `RETRIEVAL_CANDIDATE_LIMIT` 环境配置 > 代码默认 20」，该深度同时用于路检索与融合候选列表；拒答判定只用 dense 路自身前 `top_k` 条原始分的最大值与 `similarity_threshold` 比较，与线上一致。需要 dense-only 复跑时设置 `RRF_LEXICAL_WEIGHT=0`。
 - 与 `scripts/evaluate.py` 的区别：后者是页级旧指标（前 5 命中证据页 + 页码准确率），读 `eval/azul_eval.json` 并直接打开项目索引；本命令以切块级锚点为准、带可比快照，两份存档能否直接比较由 `comparable_key` 判定（忽略生成时间与代码版本）。
 
 ## 测试

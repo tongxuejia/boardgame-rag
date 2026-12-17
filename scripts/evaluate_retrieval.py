@@ -36,7 +36,8 @@ from app.evaluation.runner import (
     isolated_index_copy,
     render_report,
 )
-from app.retrieval.qdrant_retriever import QdrantRetriever
+from app.retrieval.hybrid import HybridRetriever
+from app.retrieval.lexical import Bm25Index
 from app.storage.qdrant_store import COLLECTION_NAME, QdrantStore
 
 
@@ -73,7 +74,12 @@ def main() -> int:
     parser.add_argument(
         "--answers", default=None, help="系统真实回答存档 JSON（题目 id -> 回答文本）"
     )
-    parser.add_argument("--candidate-limit", type=int, default=20, help="检索候选深度，默认 20")
+    parser.add_argument(
+        "--candidate-limit",
+        type=int,
+        default=None,
+        help="检索候选深度；缺省取配置 RETRIEVAL_CANDIDATE_LIMIT（默认 20），显式传参优先",
+    )
     parser.add_argument("--game-id", default=None, help="覆盖黄金集里的 game_id")
     parser.add_argument(
         "--check-golden", action="store_true", help="只做锚点核对，不跑指标"
@@ -86,6 +92,11 @@ def main() -> int:
     args = parser.parse_args()
 
     settings = get_settings()
+    candidate_limit = (
+        args.candidate_limit
+        if args.candidate_limit is not None
+        else settings.retrieval_candidate_limit
+    )
     try:
         golden = load_golden_set(_resolve(args.golden))
     except GoldenSetError as exc:
@@ -133,7 +144,16 @@ def main() -> int:
                     _print_anchor_check(check, f"{game_id}，{len(chunks)} 个切块")
                     return 0 if not check.unmatched else 1
 
-                retriever = QdrantRetriever(store, LocalEmbedder(settings.embedding_model_path))
+                embedder = LocalEmbedder(settings.embedding_model_path)
+                lexical_index = Bm25Index.rebuild(everything)
+                retriever = HybridRetriever(
+                    store,
+                    embedder,
+                    lexical_index,
+                    candidate_limit=candidate_limit,
+                    dense_weight=settings.rrf_dense_weight,
+                    lexical_weight=settings.rrf_lexical_weight,
+                )
                 document = evaluate(
                     golden,
                     retriever,
@@ -143,7 +163,7 @@ def main() -> int:
                     available_game_ids=available,
                     answers=answers,
                     answers_path=args.answers,
-                    candidate_limit=args.candidate_limit,
+                    candidate_limit=candidate_limit,
                     allow_unmatched=args.allow_unmatched,
                     index_source=index_source,
                     collection=COLLECTION_NAME,
