@@ -1,0 +1,21 @@
+===== q06 =====
+请求问题: 起始玩家會拿取多少分的分數牌？
+事件序列: game -> delta(29 段) -> source -> done
+模型回答(拼接): 起始玩家拿取**8分**的分數牌。
+
+補充（其他玩家的起始分數）：
+- 2人遊戲：另一位玩家拿取9分。
+- 3人遊戲（特別規則）：第二名玩家拿取9分、第三名玩家拿取13分。
+- 4人遊戲：依玩家順序拿取9、10、11分。
+来源1: p11 | •款牌 > ·噴泉牌 | origins/37d613f8caa94543946ee33038739bbb/4903ec8561f162eb1c0c28c0123521a5e340d59b148e5e68dd3e88838f2c14d0.pdf
+来源2: p3 | 遊戲設置 > 每位玩家拿取： | origins/37d613f8caa94543946ee33038739bbb/4903ec8561f162eb1c0c28c0123521a5e340d59b148e5e68dd3e88838f2c14d0.pdf
+来源3: p10-11 | •款牌 > 範例： | origins/37d613f8caa94543946ee33038739bbb/4903ec8561f162eb1c0c28c0123521a5e340d59b148e5e68dd3e88838f2c14d0.pdf
+来源4: p2-3 | 遊戲設置 > 每位玩家拿取： | origins/37d613f8caa94543946ee33038739bbb/4903ec8561f162eb1c0c28c0123521a5e340d59b148e5e68dd3e88838f2c14d0.pdf
+来源5: p1 | CARPE DIEM > 遊戲概覽 | origins/37d613f8caa94543946ee33038739bbb/4903ec8561f162eb1c0c28c0123521a5e340d59b148e5e68dd3e88838f2c14d0.pdf
+done: request_id=1979166b-44ea-4881-b44a-81a54840f802 elapsed_ms=3076
+
+===== q12 =====
+请求问题: 今天北京的天气怎么样？
+事件序列: game -> refusal -> done
+拒答事件: code=NO_RELEVANT_CONTENT message=资料库中没有找到相关规则，无法回答这个问题。
+done: request_id=6e4d9a73-aa7e-4070-8536-39d1eb6a528d elapsed_ms=52

@@ -1,0 +1,11 @@
+﻿question counts: 19 19 id sets equal: True
+per-question diffs: NONE
+summary equal: True
+baseline summary: {"anchor_missing": 0, "answered": 11, "items": 11, "key_point_coverage": 0.8181818181818182, "mrr@5": 0.5757575757575757, "recall@1": 0.36363636363636365, "recall@3": 0.7272727272727273, "recall@5": 0.9090909090909091, "refusal": {"accuracy": 0.631578947368421, "correct_pass": 11, "correct_refusal": 1, "false_rate": 0.0, "false_refusal": 0, "missed_rate": 0.875, "missed_refusal": 7}}
+rerun    summary: {"anchor_missing": 0, "answered": 11, "items": 11, "key_point_coverage": 0.8181818181818182, "mrr@5": 0.5757575757575757, "recall@1": 0.36363636363636365, "recall@3": 0.7272727272727273, "recall@5": 0.9090909090909091, "refusal": {"accuracy": 0.631578947368421, "correct_pass": 11, "correct_refusal": 1, "false_rate": 0.0, "false_refusal": 0, "missed_rate": 0.875, "missed_refusal": 7}}
+index snapshot equal: True
+golden checksum equal: True sha256:83b8cdac914e0f171bae553861a9ff8d793dfb579b97bec8a05401b4b4ab08c9
+answers checksum equal: True sha256:3066e089c5f769b902c5d7b66ced3c5551422c36000911fc431d18a4afe39226
+baseline retrieval: {"candidate_limit": 20, "embedding_model": "bge-small-zh-v1.5", "routes": ["dense"], "similarity_threshold": 0.39, "top_k": 5}
+rerun    retrieval: {"candidate_limit": 20, "embedding_model": "bge-small-zh-v1.5", "routes": ["dense"], "rrf_dense_weight": 1.0, "rrf_lexical_weight": 0.0, "similarity_threshold": 0.39, "top_k": 5}
+baseline comparable_key: 07aa0c3d  rerun key: 9f973e66

@@ -1,0 +1,16 @@
+﻿run1 key: 9929d7df  run2 key: 9929d7df  shipped key: 9929d7df
+summary equal run1==run2: True
+summary equal run1==shipped: True
+per-question (rank, best_score) diffs across run1/run2/shipped: NONE
+full archive equal excluding generated_at (run1 vs run2): False
+run1 summary: {"anchor_missing": 0, "answered": 11, "items": 11, "key_point_coverage": 0.8181818181818182, "mrr@5": 0.6515151515151515, "recall@1": 0.36363636363636365, "recall@3": 1.0, "recall@5": 1.0, "refusal": {"accuracy": 0.631578947368421, "correct_pass": 11, "correct_refusal": 1, "false_rate": 0.0, "false_refusal": 0, "missed_rate": 0.875, "missed_refusal": 7}}
+full archive equal excluding both timestamps: True
+
+=== 2026-12-17 review fix: path-level deep-diff re-run on archived JSON ===
+note: 上方早期脚本 “excluding generated_at / excluding both timestamps” 的表述含混；经用归档 JSON 重新做路径级深比确认：存档顶层键为 by_question_type/comparable_key/details/snapshot/summary，不存在顶层 generated_at，时间戳字段只有 snapshot.generated_at 一个。
+run1 vs run2 total differing paths: 1
+DIFF /snapshot/generated_at | run1= '2026-12-16T09:55:28.819038+00:00' | run2= '2026-12-16T09:57:40.958432+00:00'
+non-generated_at differing paths: 0
+run1 vs shipped eval/results/2026-12-16-carpe-diem-hybrid.json total differing paths: 1
+DIFF /snapshot/generated_at | run1= '2026-12-16T09:55:28.819038+00:00' | shipped= '2026-12-16T09:52:28.422892+00:00'
+conclusion: 任意两份完整存档深比均仅有 /snapshot/generated_at 一个路径不同，排除该路径后完全相等；verification.md 原先“顶层与 snapshot 内两个 generated_at”的说法据此更正为“仅 /snapshot/generated_at”。

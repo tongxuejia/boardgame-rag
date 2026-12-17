@@ -1,0 +1,142 @@
+﻿.\.venv\Scripts\python.exe : E:\AI\RAG-learn\boardgame-rag\.venv\Lib\site-packages\pytest_asyncio\plugin.py:306: Pytest
+DeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+所在位置 行:15 字符: 2149
++ ... M = 'dumb'; .\.venv\Scripts\python.exe -m pytest tests/test_retrieval ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (E:\AI\RAG-learn...cope" is unset.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio wil
+l default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly i
+n order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "pack
+age", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+FFFFFFFFFFFFFFFFFFFFFFFFFFF.FFFF.FF.....FFFFFFF..................FF.F... [ 82%]
+FF.FF..........                                                          [100%]
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\telemetry\_api.py:10
+  E:\AI\RAG-learn\boardgame-rag\.venv\Lib\site-packages\fastapi\telemetry\_api.py:10: DeprecationWarning: The opentelemetry._logs module is deprecated since version 1.46.0 and will be removed in a future release. Use opentelemetry.logs instead.
+    from opentelemetry._logs import Logger, LoggerProvider, SeverityNumber
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_retrieval_lexical.py::test_tokenize_cjk_bigrams - NotImplementedError: tokenize 将在 task 2.1 实现
+FAILED tests/test_retrieval_lexical.py::test_tokenize_single_char_fragment - NotImplementedError: tokenize 将在 task 2.1 实现
+FAILED tests/test_retrieval_lexical.py::test_tokenize_alnum_folds_case - NotImplementedError: tokenize 将在 task 2.1 实现
+FAILED tests/test_retrieval_lexical.py::test_tokenize_nfkc_width - NotImplementedError: tokenize 将在 task 2.1 实现
+FAILED tests/test_retrieval_lexical.py::test_tokenize_punctuation_only_returns_empty - NotImplementedError: tokenize 将在 task 2.1 实现
+FAILED tests/test_retrieval_lexical.py::test_rebuild_skips_low_quality - NotImplementedError: Bm25Index.rebuild 将在 task 2.2 实现
+FAILED tests/test_retrieval_lexical.py::test_rebuild_keeps_games_separate - NotImplementedError: Bm25Index.rebuild 将在 task 2.2 实现
+FAILED tests/test_retrieval_lexical.py::test_rebuild_indexes_section_path_with_body - NotImplementedError: Bm25Index.rebuild 将在 task 2.2 实现
+FAILED tests/test_retrieval_lexical.py::test_search_filters_by_game - NotImplementedError: Bm25Index.rebuild 将在 task 2.2 实现
+FAILED tests/test_retrieval_lexical.py::test_search_respects_limit - NotImplementedError: Bm25Index.rebuild 将在 task 2.2 实现
+FAILED tests/test_retrieval_lexical.py::test_search_returns_empty_on_no_match - NotImplementedError: Bm25Index.rebuild 将在 task 2.2 实现
+FAILED tests/test_retrieval_lexical.py::test_search_prefers_rare_word_over_common_word - NotImplementedError: Bm25Index.rebuild 将在 task 2.2 实现
+FAILED tests/test_retrieval_lexical.py::test_search_tie_break_by_chunk_id - NotImplementedError: Bm25Index.rebuild 将在 task 2.2 实现
+FAILED tests/test_retrieval_lexical.py::test_search_empty_index_and_empty_tokens_return_empty - NotImplementedError: Bm25Index.rebuild 将在 task 2.2 实现
+FAILED tests/test_retrieval_lexical.py::test_search_requires_non_empty_game_id - NotImplementedError: Bm25Index.rebuild 将在 task 2.2 实现
+FAILED tests/test_retrieval_lexical.py::test_rebuild_returns_new_snapshot_without_mutating_old - NotImplementedError: Bm25Index.rebuild 将在 task 2.2 实现
+FAILED tests/test_retrieval_hybrid.py::test_dense_best_uses_route_own_top_k_window - NotImplementedError: RouteResults.dense_best 将在 task 3.2 实现
+FAILED tests/test_retrieval_hybrid.py::test_dense_best_ignores_lexical_route - NotImplementedError: RouteResults.dense_best 将在 task 3.2 实现
+FAILED tests/test_retrieval_hybrid.py::test_dense_best_zero_without_dense_hits - NotImplementedError: RouteResults.dense_best 将在 task 3.2 实现
+FAILED tests/test_retrieval_hybrid.py::test_returns_both_routes - NotImplementedError: Bm25Index.rebuild 将在 task 2.2 实现
+FAILED tests/test_retrieval_hybrid.py::test_single_route_still_returns_hits - NotImplementedError: Bm25Index.rebuild 将在 task 2.2 实现
+FAILED tests/test_retrieval_hybrid.py::test_both_routes_empty_returns_empty - NotImplementedError: Bm25Index.rebuild 将在 task 2.2 实现
+FAILED tests/test_retrieval_hybrid.py::test_missing_game_id_skips_lexical_route - NotImplementedError: HybridRetriever.retrieve 将在 task 3.3 实现
+FAILED tests/test_retrieval_hybrid.py::test_lexical_failure_degrades_to_dense - NotImplementedError: HybridRetriever.retrieve 将在 task 3.3 实现
+FAILED tests/test_retrieval_hybrid.py::test_hybrid_rebuild_swaps_to_new_snapshot - NotImplementedError: Bm25Index.rebuild 将在 task 2.2 实现
+FAILED tests/test_retrieval_hybrid.py::test_failed_rebuild_keeps_previous_snapshot - NotImplementedError: Bm25Index.rebuild 将在 task 2.2 实现
+FAILED tests/test_retrieval_hybrid.py::test_lexical_index_rebuilt_after_ingestion - NotImplementedError: Bm25Index.rebuild 将在 task 2.2 实现
+FAILED tests/test_retrieval_hybrid.py::test_lexical_index_rebuilt_after_document_delete - NotImplementedError: Bm25Index.rebuild 将在 task 2.2 实现
+FAILED tests/test_retrieval_hybrid.py::test_delete_commit_unaffected_by_rebuild_failure - NotImplementedError: Bm25Index.rebuild 将在 task 2.2 实现
+FAILED tests/test_answer.py::test_candidate_depth_passed_to_retriever - assert 5 == 20
+FAILED tests/test_answer.py::test_refusal_uses_dense_window_score_not_fused - assert 0.01639344262295082 == 0.3 ± 3.0e-07
+  
+  comparison failed
+  Obtained: 0.01639344262295082
+  Expected: 0.3 ± 3.0e-07
+FAILED tests/test_answer.py::test_lexical_route_error_degrades_to_dense_answer - AssertionError: assert 'error' not in ['game', 'error']
+FAILED tests/test_services.py::test_build_services_wires_hybrid_retriever - AssertionError: assert False
+ +  where False = isinstance(<app.retrieval.qdrant_retriever.QdrantRetriever object at 0x0000025415F2D810>, HybridRetriever)
+ +    where <app.retrieval.qdrant_retriever.QdrantRetriever object at 0x0000025415F2D810> = Services(settings=Settings(model_root=WindowsPath('E:/AI/shared-models'), embedding_model_path=WindowsPath('E:/AI/shar...eReader object at 0x0000025416F31790>, pending=<app.pending_repo.PendingUploadRepository object at 0x0000025416E7EBD0>).retriever
+FAILED tests/test_config.py::test_config_rejects_negative_or_nonfinite_weight[rrf_dense_weight--0.1] - Failed: DID NOT RAISE ValidationError
+FAILED tests/test_config.py::test_config_rejects_negative_or_nonfinite_weight[rrf_lexical_weight--1.0] - Failed: DID NOT RAISE ValidationError
+FAILED tests/test_config.py::test_config_rejects_negative_or_nonfinite_weight[rrf_dense_weight-nan] - Failed: DID NOT RAISE ValidationError
+FAILED tests/test_config.py::test_config_rejects_negative_or_nonfinite_weight[rrf_lexical_weight-nan] - Failed: DID NOT RAISE ValidationError
+FAILED tests/test_config.py::test_config_rejects_negative_or_nonfinite_weight[rrf_dense_weight-inf] - Failed: DID NOT RAISE ValidationError
+FAILED tests/test_config.py::test_config_rejects_negative_or_nonfinite_weight[rrf_lexical_weight--inf] - Failed: DID NOT RAISE ValidationError
+FAILED tests/test_config.py::test_config_rejects_candidate_limit_below_top_k - Failed: DID NOT RAISE ValidationError
+FAILED tests/test_evaluation_runner.py::test_snapshot_records_routes_and_weights - AssertionError: assert ['dense'] == ['dense', 'lexical']
+  
+  Right contains one more item: 'lexical'
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+    [
+        'dense',
+  -     'lexical',
+    ]
+FAILED tests/test_evaluation_runner.py::test_refusal_uses_dense_raw_score - assert 0.0164 == 0.3 ± 3.0e-07
+  
+  comparison failed
+  Obtained: 0.0164
+  Expected: 0.3 ± 3.0e-07
+FAILED tests/test_evaluation_runner.py::test_report_renders_routes_and_weights - AssertionError: assert 'lexical' in '# 检索评测报告：測試遊戲\n\n- 生成时间：2026-12-16T00:00:00+00:00\n- 代码版本：abc1234（工作区干净）\n- 可比标识：`ff4bfc97`\n- 黄金集：C:/Users/李铭/AppDat... | - |\n\n## 锚点未命中清单\n\n| 题目 | 锚点 |\n| --- | --- |\n| 无 | - |\n\n## 锚点不唯一告警\n\n| 题目 | 锚点 |\n| --- | --- |\n| 无 | - |\n'
+FAILED tests/test_retrieval.py::test_weight_zero_route_excluded_matches_single_route - AssertionError: assert ['a', 'c', 'b'] == ['a', 'b']
+  
+  At index 1 diff: 'c' != 'b'
+  Left contains one more item: 'b'
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+    [
+        'a',
+  +     'c',
+        'b',
+    ]
+FAILED tests/test_retrieval.py::test_weights_shift_order - AssertionError: assert 'd1' == 'l1'
+  
+  - l1
+  + d1
+FAILED tests/test_retrieval.py::test_both_weights_zero_returns_empty - AssertionError: assert [ScoredChunk(...mage_refs=())] == []
+  
+  Left contains 2 more items, first extra item: ScoredChunk(chunk_id='a', score=0.01639344262295082, text='text', game_id='test-game', section_path='第一章', page_start=1, page_end=1, source_file='a.pdf', checksum='', image_refs=())
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+  - []
+  + [
+  +     ScoredChunk(
+  +         chunk_id='a',
+  +         score=0.01639344262295082,
+  +         text='text',
+  +         game_id='test-game',
+  +         section_path='第一章',
+  +         page_start=1,
+  +         page_end=1,
+  +         source_file='a.pdf',
+  +         checksum='',
+  +         image_refs=(),
+  +     ),
+  +     ScoredChunk(
+  +         chunk_id='b',
+  +         score=0.01639344262295082,
+  +         text='text',
+  +         game_id='test-game',
+  +         section_path='第一章',
+  +         page_start=1,
+  +         page_end=1,
+  +         source_file='a.pdf',
+  +         checksum='',
+  +         image_refs=(),
+  +     ),
+  + ]
+FAILED tests/test_retrieval.py::test_fuse_tie_break_by_chunk_id - AssertionError: assert ['b', 'a'] == ['a', 'b']
+  
+  At index 0 diff: 'b' != 'a'
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+    [
+  +     'b',
+        'a',
+  -     'b',
+    ]
+47 failed, 40 passed, 1 warning in 14.97s

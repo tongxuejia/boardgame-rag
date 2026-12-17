@@ -1,0 +1,9 @@
+event: game
+data: {"game_id": "37d613f8caa94543946ee33038739bbb", "name": "活在当下"}
+
+event: refusal
+data: {"message": "资料库中没有找到相关规则，无法回答这个问题。", "code": "NO_RELEVANT_CONTENT"}
+
+event: done
+data: {"request_id": "6e4d9a73-aa7e-4070-8536-39d1eb6a528d", "elapsed_ms": 52}
+

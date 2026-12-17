@@ -1,0 +1,1104 @@
+{
+  "snapshot": {
+    "golden": {
+      "path": "eval/golden/retrieval.json",
+      "checksum": "sha256:83b8cdac914e0f171bae553861a9ff8d793dfb579b97bec8a05401b4b4ab08c9",
+      "item_count": 19,
+      "answerable": 11,
+      "refusal": 8,
+      "schema_version": 1
+    },
+    "game": {
+      "game_id": "37d613f8caa94543946ee33038739bbb",
+      "name": "活在当下"
+    },
+    "index": {
+      "source": "data/qdrant",
+      "collection": "rule_chunks",
+      "game_chunk_count": 39,
+      "low_quality_chunk_count": 1,
+      "document_checksums": [
+        "4903ec8561f162eb1c0c28c0123521a5e340d59b148e5e68dd3e88838f2c14d0"
+      ],
+      "chunk_params": {
+        "chunk_target_tokens": 320,
+        "chunk_max_tokens": 512,
+        "chunk_min_tokens": 80,
+        "chunk_overlap_ratio": 0.125,
+        "low_quality_max_han": 20
+      },
+      "chunk_params_source": "current_settings"
+    },
+    "anchor_check": {
+      "unmatched": [],
+      "duplicates": []
+    },
+    "retrieval": {
+      "top_k": 5,
+      "candidate_limit": 20,
+      "similarity_threshold": 0.39,
+      "embedding_model": "bge-small-zh-v1.5",
+      "routes": [
+        "dense",
+        "lexical"
+      ],
+      "rrf_dense_weight": 1.0,
+      "rrf_lexical_weight": 1.0
+    },
+    "answers": {
+      "path": "eval\\answers\\20261216-carpe-diem.json",
+      "checksum": "sha256:3066e089c5f769b902c5d7b66ced3c5551422c36000911fc431d18a4afe39226",
+      "answered_items": 11,
+      "collected_at": "2026-12-16T02:59:34.384038+00:00"
+    },
+    "code": {
+      "revision": "0487d1e",
+      "dirty": true
+    },
+    "generated_at": "2026-12-16T09:55:28.819038+00:00"
+  },
+  "comparable_key": "9929d7df",
+  "summary": {
+    "items": 11,
+    "recall@1": 0.36363636363636365,
+    "recall@3": 1.0,
+    "recall@5": 1.0,
+    "mrr@5": 0.6515151515151515,
+    "refusal": {
+      "correct_refusal": 1,
+      "missed_refusal": 7,
+      "false_refusal": 0,
+      "correct_pass": 11,
+      "missed_rate": 0.875,
+      "false_rate": 0.0,
+      "accuracy": 0.631578947368421
+    },
+    "key_point_coverage": 0.8181818181818182,
+    "answered": 11,
+    "anchor_missing": 0
+  },
+  "by_question_type": {
+    "count": {
+      "items": 3,
+      "recall@1": 0.3333333333333333,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "mrr@5": 0.611111111111111
+    },
+    "fact": {
+      "items": 3,
+      "recall@1": 0.3333333333333333,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "mrr@5": 0.6666666666666666
+    },
+    "procedure": {
+      "items": 3,
+      "recall@1": 0.3333333333333333,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "mrr@5": 0.611111111111111
+    },
+    "scoring": {
+      "items": 2,
+      "recall@1": 0.5,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "mrr@5": 0.75
+    }
+  },
+  "details": [
+    {
+      "id": "q01",
+      "question": "遊戲配件裡有多少顆旗幟指示物？",
+      "question_type": "count",
+      "should_refuse": false,
+      "first_evidence_rank": 2,
+      "anchors_matched": 1,
+      "anchors_total": 1,
+      "anchor_missing": false,
+      "best_score": 0.6247,
+      "predicted_refuse": false,
+      "fallback_used": false,
+      "key_point_coverage": 1.0,
+      "missing_key_points": [],
+      "top_hits": [
+        {
+          "chunk_id": "adfa0c60-8c31-56d8-85e2-f56d3e4d8664",
+          "score": 0.0323,
+          "section_path": "遊戲設置 > 每位玩家拿取：",
+          "page_start": 2,
+          "page_end": 2
+        },
+        {
+          "chunk_id": "741fdd26-700f-5406-acbe-86d4de34c7b8",
+          "score": 0.032,
+          "section_path": "CARPE DIEM > 遊戲配件",
+          "page_start": 1,
+          "page_end": 1
+        },
+        {
+          "chunk_id": "6f38604e-a1a9-5bd8-8e12-0f49fb0df9f4",
+          "score": 0.0309,
+          "section_path": "• 麵包師傅 > • 行政人員",
+          "page_start": 7,
+          "page_end": 7
+        },
+        {
+          "chunk_id": "c84dbf43-24b2-57cb-b2f5-0e5999ff0123",
+          "score": 0.0303,
+          "section_path": "●噴泉 > 計分",
+          "page_start": 8,
+          "page_end": 8
+        },
+        {
+          "chunk_id": "2a545669-7d38-56df-8d99-ff7f9ed77167",
+          "score": 0.0302,
+          "section_path": "注意：在2-3人遊戲中：",
+          "page_start": 5,
+          "page_end": 5
+        }
+      ]
+    },
+    {
+      "id": "q02",
+      "question": "遊戲裡共有多少張噴泉牌？",
+      "question_type": "count",
+      "should_refuse": false,
+      "first_evidence_rank": 3,
+      "anchors_matched": 1,
+      "anchors_total": 1,
+      "anchor_missing": false,
+      "best_score": 0.671,
+      "predicted_refuse": false,
+      "fallback_used": false,
+      "key_point_coverage": 1.0,
+      "missing_key_points": [],
+      "top_hits": [
+        {
+          "chunk_id": "c75bd50e-cbfb-5f79-94ed-d463d554011f",
+          "score": 0.0328,
+          "section_path": "•款牌 > ·噴泉牌",
+          "page_start": 11,
+          "page_end": 11
+        },
+        {
+          "chunk_id": "f8657af4-6439-50ab-b223-7d41c04238c9",
+          "score": 0.0323,
+          "section_path": "●噴泉",
+          "page_start": 8,
+          "page_end": 8
+        },
+        {
+          "chunk_id": "33645763-6869-52ad-8c83-a6fabc2f2ed9",
+          "score": 0.0312,
+          "section_path": "遊戲設置 > 每位玩家拿取：",
+          "page_start": 2,
+          "page_end": 3
+        },
+        {
+          "chunk_id": "c84dbf43-24b2-57cb-b2f5-0e5999ff0123",
+          "score": 0.0308,
+          "section_path": "●噴泉 > 計分",
+          "page_start": 8,
+          "page_end": 8
+        },
+        {
+          "chunk_id": "741fdd26-700f-5406-acbe-86d4de34c7b8",
+          "score": 0.0301,
+          "section_path": "CARPE DIEM > 遊戲配件",
+          "page_start": 1,
+          "page_end": 1
+        }
+      ]
+    },
+    {
+      "id": "q03",
+      "question": "最終計分時，倉庫裡剩下的物資怎麼算分？",
+      "question_type": "scoring",
+      "should_refuse": false,
+      "first_evidence_rank": 1,
+      "anchors_matched": 1,
+      "anchors_total": 1,
+      "anchor_missing": false,
+      "best_score": 0.6905,
+      "predicted_refuse": false,
+      "fallback_used": false,
+      "key_point_coverage": 1.0,
+      "missing_key_points": [],
+      "top_hits": [
+        {
+          "chunk_id": "c036865d-eb9f-5ba8-a925-93497f7b7be9",
+          "score": 0.0328,
+          "section_path": "•款牌",
+          "page_start": 11,
+          "page_end": 11
+        },
+        {
+          "chunk_id": "d0fd96b3-e390-5e46-ae7a-42d5f734bf1f",
+          "score": 0.031,
+          "section_path": "•款牌 > 範例：",
+          "page_start": 10,
+          "page_end": 11
+        },
+        {
+          "chunk_id": "b8b912fa-4f7e-5a62-90ba-9126101713c6",
+          "score": 0.0304,
+          "section_path": "別墅 > ·商人",
+          "page_start": 6,
+          "page_end": 6
+        },
+        {
+          "chunk_id": "c75bd50e-cbfb-5f79-94ed-d463d554011f",
+          "score": 0.03,
+          "section_path": "•款牌 > ·噴泉牌",
+          "page_start": 11,
+          "page_end": 11
+        },
+        {
+          "chunk_id": "c84dbf43-24b2-57cb-b2f5-0e5999ff0123",
+          "score": 0.0286,
+          "section_path": "●噴泉 > 計分",
+          "page_start": 8,
+          "page_end": 8
+        }
+      ]
+    },
+    {
+      "id": "q04",
+      "question": "4 人遊戲的計分階段有幾個可以放置指示物的位置？",
+      "question_type": "count",
+      "should_refuse": false,
+      "first_evidence_rank": 1,
+      "anchors_matched": 1,
+      "anchors_total": 1,
+      "anchor_missing": false,
+      "best_score": 0.701,
+      "predicted_refuse": false,
+      "fallback_used": false,
+      "key_point_coverage": 1.0,
+      "missing_key_points": [],
+      "top_hits": [
+        {
+          "chunk_id": "c84dbf43-24b2-57cb-b2f5-0e5999ff0123",
+          "score": 0.0328,
+          "section_path": "●噴泉 > 計分",
+          "page_start": 8,
+          "page_end": 8
+        },
+        {
+          "chunk_id": "76d3bf0b-e631-5dce-a54f-05e8e979f38c",
+          "score": 0.032,
+          "section_path": "遊戲設置 > 每位玩家拿取：",
+          "page_start": 3,
+          "page_end": 3
+        },
+        {
+          "chunk_id": "5619190d-e8ad-5752-af33-c32dc0928012",
+          "score": 0.0315,
+          "section_path": "進行遊戲",
+          "page_start": 4,
+          "page_end": 4
+        },
+        {
+          "chunk_id": "adfa0c60-8c31-56d8-85e2-f56d3e4d8664",
+          "score": 0.0308,
+          "section_path": "遊戲設置 > 每位玩家拿取：",
+          "page_start": 2,
+          "page_end": 2
+        },
+        {
+          "chunk_id": "679e6773-8e80-5d11-9829-d41ca65a6620",
+          "score": 0.0301,
+          "section_path": "注意：在2-3人遊戲中：",
+          "page_start": 5,
+          "page_end": 5
+        }
+      ]
+    },
+    {
+      "id": "q05",
+      "question": "遊戲開始時由誰拿取起始玩家標記？",
+      "question_type": "fact",
+      "should_refuse": false,
+      "first_evidence_rank": 1,
+      "anchors_matched": 1,
+      "anchors_total": 1,
+      "anchor_missing": false,
+      "best_score": 0.6947,
+      "predicted_refuse": false,
+      "fallback_used": false,
+      "key_point_coverage": 1.0,
+      "missing_key_points": [],
+      "top_hits": [
+        {
+          "chunk_id": "76d3bf0b-e631-5dce-a54f-05e8e979f38c",
+          "score": 0.0328,
+          "section_path": "遊戲設置 > 每位玩家拿取：",
+          "page_start": 3,
+          "page_end": 3
+        },
+        {
+          "chunk_id": "d0fd96b3-e390-5e46-ae7a-42d5f734bf1f",
+          "score": 0.0313,
+          "section_path": "•款牌 > 範例：",
+          "page_start": 10,
+          "page_end": 11
+        },
+        {
+          "chunk_id": "679e6773-8e80-5d11-9829-d41ca65a6620",
+          "score": 0.0306,
+          "section_path": "注意：在2-3人遊戲中：",
+          "page_start": 5,
+          "page_end": 5
+        },
+        {
+          "chunk_id": "741fdd26-700f-5406-acbe-86d4de34c7b8",
+          "score": 0.0306,
+          "section_path": "CARPE DIEM > 遊戲配件",
+          "page_start": 1,
+          "page_end": 1
+        },
+        {
+          "chunk_id": "c84dbf43-24b2-57cb-b2f5-0e5999ff0123",
+          "score": 0.0306,
+          "section_path": "●噴泉 > 計分",
+          "page_start": 8,
+          "page_end": 8
+        }
+      ]
+    },
+    {
+      "id": "q06",
+      "question": "起始玩家會拿取多少分的分數牌？",
+      "question_type": "fact",
+      "should_refuse": false,
+      "first_evidence_rank": 2,
+      "anchors_matched": 1,
+      "anchors_total": 1,
+      "anchor_missing": false,
+      "best_score": 0.7141,
+      "predicted_refuse": false,
+      "fallback_used": false,
+      "key_point_coverage": 0.0,
+      "missing_key_points": [
+        "8 分"
+      ],
+      "top_hits": [
+        {
+          "chunk_id": "c75bd50e-cbfb-5f79-94ed-d463d554011f",
+          "score": 0.0308,
+          "section_path": "•款牌 > ·噴泉牌",
+          "page_start": 11,
+          "page_end": 11
+        },
+        {
+          "chunk_id": "76d3bf0b-e631-5dce-a54f-05e8e979f38c",
+          "score": 0.0307,
+          "section_path": "遊戲設置 > 每位玩家拿取：",
+          "page_start": 3,
+          "page_end": 3
+        },
+        {
+          "chunk_id": "d0fd96b3-e390-5e46-ae7a-42d5f734bf1f",
+          "score": 0.0299,
+          "section_path": "•款牌 > 範例：",
+          "page_start": 10,
+          "page_end": 11
+        },
+        {
+          "chunk_id": "33645763-6869-52ad-8c83-a6fabc2f2ed9",
+          "score": 0.0295,
+          "section_path": "遊戲設置 > 每位玩家拿取：",
+          "page_start": 2,
+          "page_end": 3
+        },
+        {
+          "chunk_id": "6e2fea93-25b4-52c6-9bd5-57b3b2c8f244",
+          "score": 0.0287,
+          "section_path": "CARPE DIEM > 遊戲概覽",
+          "page_start": 1,
+          "page_end": 1
+        }
+      ]
+    },
+    {
+      "id": "q07",
+      "question": "一輪之中每位玩家各執行幾個回合？",
+      "question_type": "fact",
+      "should_refuse": false,
+      "first_evidence_rank": 2,
+      "anchors_matched": 1,
+      "anchors_total": 1,
+      "anchor_missing": false,
+      "best_score": 0.6103,
+      "predicted_refuse": false,
+      "fallback_used": false,
+      "key_point_coverage": 1.0,
+      "missing_key_points": [],
+      "top_hits": [
+        {
+          "chunk_id": "679e6773-8e80-5d11-9829-d41ca65a6620",
+          "score": 0.0323,
+          "section_path": "注意：在2-3人遊戲中：",
+          "page_start": 5,
+          "page_end": 5
+        },
+        {
+          "chunk_id": "9a0df28b-cdd1-5c1a-969a-1b704b31b7e1",
+          "score": 0.032,
+          "section_path": "進行遊戲",
+          "page_start": 4,
+          "page_end": 4
+        },
+        {
+          "chunk_id": "c84dbf43-24b2-57cb-b2f5-0e5999ff0123",
+          "score": 0.0318,
+          "section_path": "●噴泉 > 計分",
+          "page_start": 8,
+          "page_end": 8
+        },
+        {
+          "chunk_id": "5619190d-e8ad-5752-af33-c32dc0928012",
+          "score": 0.0307,
+          "section_path": "進行遊戲",
+          "page_start": 4,
+          "page_end": 4
+        },
+        {
+          "chunk_id": "d0fd96b3-e390-5e46-ae7a-42d5f734bf1f",
+          "score": 0.0301,
+          "section_path": "•款牌 > 範例：",
+          "page_start": 10,
+          "page_end": 11
+        }
+      ]
+    },
+    {
+      "id": "q08",
+      "question": "建築規則裡，玩家拿取的第一塊板塊必須放到哪裡？",
+      "question_type": "procedure",
+      "should_refuse": false,
+      "first_evidence_rank": 3,
+      "anchors_matched": 1,
+      "anchors_total": 1,
+      "anchor_missing": false,
+      "best_score": 0.6867,
+      "predicted_refuse": false,
+      "fallback_used": false,
+      "key_point_coverage": 0.0,
+      "missing_key_points": [
+        "鏟子圖案"
+      ],
+      "top_hits": [
+        {
+          "chunk_id": "5d020d26-6316-59a7-865b-aee7f489eea1",
+          "score": 0.0323,
+          "section_path": "• 麵包師傅 > •工匠",
+          "page_start": 7,
+          "page_end": 7
+        },
+        {
+          "chunk_id": "2a545669-7d38-56df-8d99-ff7f9ed77167",
+          "score": 0.032,
+          "section_path": "注意：在2-3人遊戲中：",
+          "page_start": 5,
+          "page_end": 5
+        },
+        {
+          "chunk_id": "450e3c4a-a24a-5b9b-9f7b-c16b54f17456",
+          "score": 0.032,
+          "section_path": "注意：在2-3人遊戲中： > 建築規則",
+          "page_start": 5,
+          "page_end": 5
+        },
+        {
+          "chunk_id": "5619190d-e8ad-5752-af33-c32dc0928012",
+          "score": 0.0308,
+          "section_path": "進行遊戲",
+          "page_start": 4,
+          "page_end": 4
+        },
+        {
+          "chunk_id": "679e6773-8e80-5d11-9829-d41ca65a6620",
+          "score": 0.0303,
+          "section_path": "注意：在2-3人遊戲中：",
+          "page_start": 5,
+          "page_end": 5
+        }
+      ]
+    },
+    {
+      "id": "q09",
+      "question": "在印有旗幟的格子放置建築物板塊會有什麼效果？",
+      "question_type": "procedure",
+      "should_refuse": false,
+      "first_evidence_rank": 2,
+      "anchors_matched": 1,
+      "anchors_total": 1,
+      "anchor_missing": false,
+      "best_score": 0.6114,
+      "predicted_refuse": false,
+      "fallback_used": false,
+      "key_point_coverage": 1.0,
+      "missing_key_points": [],
+      "top_hits": [
+        {
+          "chunk_id": "2a545669-7d38-56df-8d99-ff7f9ed77167",
+          "score": 0.0328,
+          "section_path": "注意：在2-3人遊戲中：",
+          "page_start": 5,
+          "page_end": 5
+        },
+        {
+          "chunk_id": "450e3c4a-a24a-5b9b-9f7b-c16b54f17456",
+          "score": 0.0323,
+          "section_path": "注意：在2-3人遊戲中： > 建築規則",
+          "page_start": 5,
+          "page_end": 5
+        },
+        {
+          "chunk_id": "c036865d-eb9f-5ba8-a925-93497f7b7be9",
+          "score": 0.0306,
+          "section_path": "•款牌",
+          "page_start": 11,
+          "page_end": 11
+        },
+        {
+          "chunk_id": "d0fd96b3-e390-5e46-ae7a-42d5f734bf1f",
+          "score": 0.0306,
+          "section_path": "•款牌 > 範例：",
+          "page_start": 10,
+          "page_end": 11
+        },
+        {
+          "chunk_id": "5619190d-e8ad-5752-af33-c32dc0928012",
+          "score": 0.0306,
+          "section_path": "進行遊戲",
+          "page_start": 4,
+          "page_end": 4
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "question": "輪到自己回合時，棋子可以停在原地不動嗎？",
+      "question_type": "procedure",
+      "should_refuse": false,
+      "first_evidence_rank": 1,
+      "anchors_matched": 1,
+      "anchors_total": 1,
+      "anchor_missing": false,
+      "best_score": 0.6209,
+      "predicted_refuse": false,
+      "fallback_used": false,
+      "key_point_coverage": 1.0,
+      "missing_key_points": [],
+      "top_hits": [
+        {
+          "chunk_id": "9a0df28b-cdd1-5c1a-969a-1b704b31b7e1",
+          "score": 0.0328,
+          "section_path": "進行遊戲",
+          "page_start": 4,
+          "page_end": 4
+        },
+        {
+          "chunk_id": "5619190d-e8ad-5752-af33-c32dc0928012",
+          "score": 0.032,
+          "section_path": "進行遊戲",
+          "page_start": 4,
+          "page_end": 4
+        },
+        {
+          "chunk_id": "679e6773-8e80-5d11-9829-d41ca65a6620",
+          "score": 0.031,
+          "section_path": "注意：在2-3人遊戲中：",
+          "page_start": 5,
+          "page_end": 5
+        },
+        {
+          "chunk_id": "7d872c6c-8f3f-5321-b133-86f4d59c8d1e",
+          "score": 0.0308,
+          "section_path": "• 麵包師傅",
+          "page_start": 7,
+          "page_end": 7
+        },
+        {
+          "chunk_id": "adfa0c60-8c31-56d8-85e2-f56d3e4d8664",
+          "score": 0.0303,
+          "section_path": "遊戲設置 > 每位玩家拿取：",
+          "page_start": 2,
+          "page_end": 2
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "question": "計分階段中，玩家無法達成條件的得分牌會被怎麼處理？",
+      "question_type": "scoring",
+      "should_refuse": false,
+      "first_evidence_rank": 2,
+      "anchors_matched": 1,
+      "anchors_total": 1,
+      "anchor_missing": false,
+      "best_score": 0.7026,
+      "predicted_refuse": false,
+      "fallback_used": false,
+      "key_point_coverage": 1.0,
+      "missing_key_points": [],
+      "top_hits": [
+        {
+          "chunk_id": "d0fd96b3-e390-5e46-ae7a-42d5f734bf1f",
+          "score": 0.032,
+          "section_path": "•款牌 > 範例：",
+          "page_start": 10,
+          "page_end": 11
+        },
+        {
+          "chunk_id": "fadf6c45-14bd-5237-846e-e22029cb63aa",
+          "score": 0.032,
+          "section_path": "•款牌 > • 款牌",
+          "page_start": 10,
+          "page_end": 10
+        },
+        {
+          "chunk_id": "7d872c6c-8f3f-5321-b133-86f4d59c8d1e",
+          "score": 0.0313,
+          "section_path": "• 麵包師傅",
+          "page_start": 7,
+          "page_end": 7
+        },
+        {
+          "chunk_id": "c84dbf43-24b2-57cb-b2f5-0e5999ff0123",
+          "score": 0.0308,
+          "section_path": "●噴泉 > 計分",
+          "page_start": 8,
+          "page_end": 8
+        },
+        {
+          "chunk_id": "f76696f2-8654-5004-b29e-98f6041f2792",
+          "score": 0.0297,
+          "section_path": "得分牌有兩類：",
+          "page_start": 9,
+          "page_end": 9
+        }
+      ]
+    },
+    {
+      "id": "q12",
+      "question": "今天北京的天气怎么样？",
+      "question_type": "refusal",
+      "should_refuse": true,
+      "first_evidence_rank": null,
+      "anchors_matched": 0,
+      "anchors_total": 0,
+      "anchor_missing": false,
+      "best_score": 0.308,
+      "predicted_refuse": true,
+      "fallback_used": false,
+      "key_point_coverage": null,
+      "missing_key_points": [],
+      "top_hits": [
+        {
+          "chunk_id": "5bb1fffd-740e-5c41-8aa6-c0df0755d4ef",
+          "score": 0.308,
+          "section_path": "別墅",
+          "page_start": 6,
+          "page_end": 6
+        },
+        {
+          "chunk_id": "c036865d-eb9f-5ba8-a925-93497f7b7be9",
+          "score": 0.288,
+          "section_path": "•款牌",
+          "page_start": 11,
+          "page_end": 11
+        },
+        {
+          "chunk_id": "6f38604e-a1a9-5bd8-8e12-0f49fb0df9f4",
+          "score": 0.2877,
+          "section_path": "• 麵包師傅 > • 行政人員",
+          "page_start": 7,
+          "page_end": 7
+        },
+        {
+          "chunk_id": "f995577f-672c-51b7-830f-5b284cc60515",
+          "score": 0.2783,
+          "section_path": "在當下",
+          "page_start": 1,
+          "page_end": 1
+        },
+        {
+          "chunk_id": "b40fa94f-ae50-5188-b245-a90ba095f137",
+          "score": 0.2766,
+          "section_path": "• 麵包師傅",
+          "page_start": 7,
+          "page_end": 7
+        }
+      ]
+    },
+    {
+      "id": "q13",
+      "question": "這款桌遊的電子版在哪裡購買？",
+      "question_type": "refusal",
+      "should_refuse": true,
+      "first_evidence_rank": null,
+      "anchors_matched": 0,
+      "anchors_total": 0,
+      "anchor_missing": false,
+      "best_score": 0.5614,
+      "predicted_refuse": false,
+      "fallback_used": false,
+      "key_point_coverage": null,
+      "missing_key_points": [],
+      "top_hits": [
+        {
+          "chunk_id": "4e317016-c2be-531b-a292-15c1af670e58",
+          "score": 0.5614,
+          "section_path": "遊戲設置",
+          "page_start": 2,
+          "page_end": 2
+        },
+        {
+          "chunk_id": "741fdd26-700f-5406-acbe-86d4de34c7b8",
+          "score": 0.5175,
+          "section_path": "CARPE DIEM > 遊戲配件",
+          "page_start": 1,
+          "page_end": 1
+        },
+        {
+          "chunk_id": "2a545669-7d38-56df-8d99-ff7f9ed77167",
+          "score": 0.4878,
+          "section_path": "注意：在2-3人遊戲中：",
+          "page_start": 5,
+          "page_end": 5
+        },
+        {
+          "chunk_id": "48c4696f-3b77-5fae-9ed5-d519a31d1b89",
+          "score": 0.4836,
+          "section_path": "• 邊框獎勵",
+          "page_start": 12,
+          "page_end": 12
+        },
+        {
+          "chunk_id": "76d3bf0b-e631-5dce-a54f-05e8e979f38c",
+          "score": 0.4739,
+          "section_path": "遊戲設置 > 每位玩家拿取：",
+          "page_start": 3,
+          "page_end": 3
+        }
+      ]
+    },
+    {
+      "id": "q14",
+      "question": "這盒桌遊在台灣的售價是多少錢？",
+      "question_type": "refusal",
+      "should_refuse": true,
+      "first_evidence_rank": null,
+      "anchors_matched": 0,
+      "anchors_total": 0,
+      "anchor_missing": false,
+      "best_score": 0.5152,
+      "predicted_refuse": false,
+      "fallback_used": false,
+      "key_point_coverage": null,
+      "missing_key_points": [],
+      "top_hits": [
+        {
+          "chunk_id": "adfa0c60-8c31-56d8-85e2-f56d3e4d8664",
+          "score": 0.0289,
+          "section_path": "遊戲設置 > 每位玩家拿取：",
+          "page_start": 2,
+          "page_end": 2
+        },
+        {
+          "chunk_id": "741fdd26-700f-5406-acbe-86d4de34c7b8",
+          "score": 0.0164,
+          "section_path": "CARPE DIEM > 遊戲配件",
+          "page_start": 1,
+          "page_end": 1
+        },
+        {
+          "chunk_id": "a2f83206-63fe-5537-b470-a6e5b6dc8545",
+          "score": 0.0164,
+          "section_path": "•款牌 > ·別墅",
+          "page_start": 0,
+          "page_end": 0
+        },
+        {
+          "chunk_id": "b40fa94f-ae50-5188-b245-a90ba095f137",
+          "score": 0.0161,
+          "section_path": "• 麵包師傅",
+          "page_start": 7,
+          "page_end": 7
+        },
+        {
+          "chunk_id": "c75bd50e-cbfb-5f79-94ed-d463d554011f",
+          "score": 0.0161,
+          "section_path": "•款牌 > ·噴泉牌",
+          "page_start": 0,
+          "page_end": 0
+        }
+      ]
+    },
+    {
+      "id": "q15",
+      "question": "這款遊戲出過哪些擴展包或續作？",
+      "question_type": "refusal",
+      "should_refuse": true,
+      "first_evidence_rank": null,
+      "anchors_matched": 0,
+      "anchors_total": 0,
+      "anchor_missing": false,
+      "best_score": 0.5669,
+      "predicted_refuse": false,
+      "fallback_used": false,
+      "key_point_coverage": null,
+      "missing_key_points": [],
+      "top_hits": [
+        {
+          "chunk_id": "4e317016-c2be-531b-a292-15c1af670e58",
+          "score": 0.0312,
+          "section_path": "遊戲設置",
+          "page_start": 2,
+          "page_end": 2
+        },
+        {
+          "chunk_id": "679e6773-8e80-5d11-9829-d41ca65a6620",
+          "score": 0.031,
+          "section_path": "注意：在2-3人遊戲中：",
+          "page_start": 5,
+          "page_end": 5
+        },
+        {
+          "chunk_id": "33645763-6869-52ad-8c83-a6fabc2f2ed9",
+          "score": 0.0308,
+          "section_path": "遊戲設置 > 每位玩家拿取：",
+          "page_start": 2,
+          "page_end": 3
+        },
+        {
+          "chunk_id": "741fdd26-700f-5406-acbe-86d4de34c7b8",
+          "score": 0.0302,
+          "section_path": "CARPE DIEM > 遊戲配件",
+          "page_start": 1,
+          "page_end": 1
+        },
+        {
+          "chunk_id": "5d020d26-6316-59a7-865b-aee7f489eea1",
+          "score": 0.0299,
+          "section_path": "• 麵包師傅 > •工匠",
+          "page_start": 7,
+          "page_end": 7
+        }
+      ]
+    },
+    {
+      "id": "q16",
+      "question": "出版商在台灣的客服電話是多少？",
+      "question_type": "refusal",
+      "should_refuse": true,
+      "first_evidence_rank": null,
+      "anchors_matched": 0,
+      "anchors_total": 0,
+      "anchor_missing": false,
+      "best_score": 0.4228,
+      "predicted_refuse": false,
+      "fallback_used": false,
+      "key_point_coverage": null,
+      "missing_key_points": [],
+      "top_hits": [
+        {
+          "chunk_id": "c75bd50e-cbfb-5f79-94ed-d463d554011f",
+          "score": 0.0287,
+          "section_path": "•款牌 > ·噴泉牌",
+          "page_start": 11,
+          "page_end": 11
+        },
+        {
+          "chunk_id": "795ff5c5-afe8-59eb-8dcc-402f7bd836d1",
+          "score": 0.0164,
+          "section_path": "• 邊框獎勵",
+          "page_start": 0,
+          "page_end": 0
+        },
+        {
+          "chunk_id": "f995577f-672c-51b7-830f-5b284cc60515",
+          "score": 0.0164,
+          "section_path": "在當下",
+          "page_start": 1,
+          "page_end": 1
+        },
+        {
+          "chunk_id": "a2f83206-63fe-5537-b470-a6e5b6dc8545",
+          "score": 0.0161,
+          "section_path": "•款牌 > ·別墅",
+          "page_start": 0,
+          "page_end": 0
+        },
+        {
+          "chunk_id": "b40fa94f-ae50-5188-b245-a90ba095f137",
+          "score": 0.0161,
+          "section_path": "• 麵包師傅",
+          "page_start": 7,
+          "page_end": 7
+        }
+      ]
+    },
+    {
+      "id": "q17",
+      "question": "這款遊戲有出日文版或英文版規則書嗎？",
+      "question_type": "refusal",
+      "should_refuse": true,
+      "first_evidence_rank": null,
+      "anchors_matched": 0,
+      "anchors_total": 0,
+      "anchor_missing": false,
+      "best_score": 0.5664,
+      "predicted_refuse": false,
+      "fallback_used": false,
+      "key_point_coverage": null,
+      "missing_key_points": [],
+      "top_hits": [
+        {
+          "chunk_id": "741fdd26-700f-5406-acbe-86d4de34c7b8",
+          "score": 0.0323,
+          "section_path": "CARPE DIEM > 遊戲配件",
+          "page_start": 1,
+          "page_end": 1
+        },
+        {
+          "chunk_id": "76d3bf0b-e631-5dce-a54f-05e8e979f38c",
+          "score": 0.032,
+          "section_path": "遊戲設置 > 每位玩家拿取：",
+          "page_start": 3,
+          "page_end": 3
+        },
+        {
+          "chunk_id": "2a545669-7d38-56df-8d99-ff7f9ed77167",
+          "score": 0.0317,
+          "section_path": "注意：在2-3人遊戲中：",
+          "page_start": 5,
+          "page_end": 5
+        },
+        {
+          "chunk_id": "adfa0c60-8c31-56d8-85e2-f56d3e4d8664",
+          "score": 0.0305,
+          "section_path": "遊戲設置 > 每位玩家拿取：",
+          "page_start": 2,
+          "page_end": 2
+        },
+        {
+          "chunk_id": "4e317016-c2be-531b-a292-15c1af670e58",
+          "score": 0.0305,
+          "section_path": "遊戲設置",
+          "page_start": 2,
+          "page_end": 2
+        }
+      ]
+    },
+    {
+      "id": "q18",
+      "question": "官方錦標賽的賽制與計分方式是什麼？",
+      "question_type": "refusal",
+      "should_refuse": true,
+      "first_evidence_rank": null,
+      "anchors_matched": 0,
+      "anchors_total": 0,
+      "anchor_missing": false,
+      "best_score": 0.5381,
+      "predicted_refuse": false,
+      "fallback_used": false,
+      "key_point_coverage": null,
+      "missing_key_points": [],
+      "top_hits": [
+        {
+          "chunk_id": "fadf6c45-14bd-5237-846e-e22029cb63aa",
+          "score": 0.0315,
+          "section_path": "•款牌 > • 款牌",
+          "page_start": 10,
+          "page_end": 10
+        },
+        {
+          "chunk_id": "d0fd96b3-e390-5e46-ae7a-42d5f734bf1f",
+          "score": 0.0311,
+          "section_path": "•款牌 > 範例：",
+          "page_start": 10,
+          "page_end": 11
+        },
+        {
+          "chunk_id": "c84dbf43-24b2-57cb-b2f5-0e5999ff0123",
+          "score": 0.0308,
+          "section_path": "●噴泉 > 計分",
+          "page_start": 8,
+          "page_end": 8
+        },
+        {
+          "chunk_id": "7d872c6c-8f3f-5321-b133-86f4d59c8d1e",
+          "score": 0.029,
+          "section_path": "• 麵包師傅",
+          "page_start": 7,
+          "page_end": 7
+        },
+        {
+          "chunk_id": "5bb1fffd-740e-5c41-8aa6-c0df0755d4ef",
+          "score": 0.0284,
+          "section_path": "別墅",
+          "page_start": 6,
+          "page_end": 6
+        }
+      ]
+    },
+    {
+      "id": "q19",
+      "question": "這些木質指示物是用什麼木材做的？",
+      "question_type": "refusal",
+      "should_refuse": true,
+      "first_evidence_rank": null,
+      "anchors_matched": 0,
+      "anchors_total": 0,
+      "anchor_missing": false,
+      "best_score": 0.4203,
+      "predicted_refuse": false,
+      "fallback_used": false,
+      "key_point_coverage": null,
+      "missing_key_points": [],
+      "top_hits": [
+        {
+          "chunk_id": "6f38604e-a1a9-5bd8-8e12-0f49fb0df9f4",
+          "score": 0.0313,
+          "section_path": "• 麵包師傅 > • 行政人員",
+          "page_start": 7,
+          "page_end": 7
+        },
+        {
+          "chunk_id": "c036865d-eb9f-5ba8-a925-93497f7b7be9",
+          "score": 0.0311,
+          "section_path": "•款牌",
+          "page_start": 11,
+          "page_end": 11
+        },
+        {
+          "chunk_id": "741fdd26-700f-5406-acbe-86d4de34c7b8",
+          "score": 0.0301,
+          "section_path": "CARPE DIEM > 遊戲配件",
+          "page_start": 1,
+          "page_end": 1
+        },
+        {
+          "chunk_id": "795ff5c5-afe8-59eb-8dcc-402f7bd836d1",
+          "score": 0.0294,
+          "section_path": "• 邊框獎勵",
+          "page_start": 12,
+          "page_end": 12
+        },
+        {
+          "chunk_id": "2ea20bf5-f9bb-5d23-b474-a370b8d051cd",
+          "score": 0.0286,
+          "section_path": "得分牌 > 範例：",
+          "page_start": 9,
+          "page_end": 9
+        }
+      ]
+    }
+  ]
+}

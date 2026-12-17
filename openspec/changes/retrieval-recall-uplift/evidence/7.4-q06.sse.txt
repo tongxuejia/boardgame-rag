@@ -1,0 +1,96 @@
+event: game
+data: {"game_id": "37d613f8caa94543946ee33038739bbb", "name": "活在当下"}
+
+event: delta
+data: {"text": "起始"}
+
+event: delta
+data: {"text": "玩家拿"}
+
+event: delta
+data: {"text": "取**8分"}
+
+event: delta
+data: {"text": "**的分"}
+
+event: delta
+data: {"text": "數牌。"}
+
+event: delta
+data: {"text": "\n\n補充"}
+
+event: delta
+data: {"text": "（其他"}
+
+event: delta
+data: {"text": "玩家的"}
+
+event: delta
+data: {"text": "起始"}
+
+event: delta
+data: {"text": "分數）："}
+
+event: delta
+data: {"text": "\n- 2"}
+
+event: delta
+data: {"text": "人遊戲：另一位"}
+
+event: delta
+data: {"text": "玩家拿取"}
+
+event: delta
+data: {"text": "9分。"}
+
+event: delta
+data: {"text": "\n- 3"}
+
+event: delta
+data: {"text": "人遊戲（"}
+
+event: delta
+data: {"text": "特別"}
+
+event: delta
+data: {"text": "規則）：第二名"}
+
+event: delta
+data: {"text": "玩家拿取9"}
+
+event: delta
+data: {"text": "分、第三名"}
+
+event: delta
+data: {"text": "玩家拿取1"}
+
+event: delta
+data: {"text": "3分。"}
+
+event: delta
+data: {"text": "\n- 4"}
+
+event: delta
+data: {"text": "人遊戲"}
+
+event: delta
+data: {"text": "：依"}
+
+event: delta
+data: {"text": "玩家順序拿取"}
+
+event: delta
+data: {"text": "9、1"}
+
+event: delta
+data: {"text": "0、11"}
+
+event: delta
+data: {"text": "分。"}
+
+event: source
+data: {"sources": [{"game_id": "37d613f8caa94543946ee33038739bbb", "page_start": 11, "page_end": 11, "section_path": "•款牌 > ·噴泉牌", "source_file": "origins/37d613f8caa94543946ee33038739bbb/4903ec8561f162eb1c0c28c0123521a5e340d59b148e5e68dd3e88838f2c14d0.pdf", "images": []}, {"game_id": "37d613f8caa94543946ee33038739bbb", "page_start": 3, "page_end": 3, "section_path": "遊戲設置 > 每位玩家拿取：", "source_file": "origins/37d613f8caa94543946ee33038739bbb/4903ec8561f162eb1c0c28c0123521a5e340d59b148e5e68dd3e88838f2c14d0.pdf", "images": []}, {"game_id": "37d613f8caa94543946ee33038739bbb", "page_start": 10, "page_end": 11, "section_path": "•款牌 > 範例：", "source_file": "origins/37d613f8caa94543946ee33038739bbb/4903ec8561f162eb1c0c28c0123521a5e340d59b148e5e68dd3e88838f2c14d0.pdf", "images": []}, {"game_id": "37d613f8caa94543946ee33038739bbb", "page_start": 2, "page_end": 3, "section_path": "遊戲設置 > 每位玩家拿取：", "source_file": "origins/37d613f8caa94543946ee33038739bbb/4903ec8561f162eb1c0c28c0123521a5e340d59b148e5e68dd3e88838f2c14d0.pdf", "images": []}, {"game_id": "37d613f8caa94543946ee33038739bbb", "page_start": 1, "page_end": 1, "section_path": "CARPE DIEM > 遊戲概覽", "source_file": "origins/37d613f8caa94543946ee33038739bbb/4903ec8561f162eb1c0c28c0123521a5e340d59b148e5e68dd3e88838f2c14d0.pdf", "images": []}]}
+
+event: done
+data: {"request_id": "1979166b-44ea-4881-b44a-81a54840f802", "elapsed_ms": 3076}
+

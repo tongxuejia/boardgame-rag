@@ -1,0 +1,16 @@
+﻿.\.venv\Scripts\python.exe : 
+所在位置 行:15 字符: 2597
++ ... DE -eq 0) { .\.venv\Scripts\python.exe scripts\evaluate_retrieval.py  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Loading weights:   0%|          | 0/71 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 71/71 [00:00<00:00, 889.86it/s]
+黄金集：eval/golden/retrieval.json（19 题）
+可比标识：9929d7df
+可回答题 11 题：Recall@1=0.3636 Recall@3=1.0000 Recall@5=1.0000 MRR@5=0.6515
+拒答：正确拒答 1、漏拒 7、误拒 0、正确放行 11
+要点覆盖率：0.8182（已采集 11 题）；锚点未命中 0 题
+存档已写入：E:\AI\RAG-learn\boardgame-rag\openspec\changes\retrieval-recall-uplift\evidence\consistency-run2.json
+报告已写入：E:\AI\RAG-learn\boardgame-rag\openspec\changes\retrieval-recall-uplift\evidence\consistency-run2.md

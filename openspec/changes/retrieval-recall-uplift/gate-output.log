@@ -1,0 +1,66 @@
+﻿=== openspec validate change --strict ===
+Change 'retrieval-recall-uplift' is valid
+
+=== openspec validate --all --strict ===
+✓ spec/answer-generation
+✓ spec/answer-sourcing
+✓ spec/document-ingestion
+✓ spec/game-catalog
+✓ spec/game-resolution
+✓ spec/query-refusal
+✓ spec/retrieval-evaluation
+✓ change/retrieval-recall-uplift
+✓ spec/rule-retrieval
+✓ spec/web-console
+Totals: 10 passed, 0 failed (10 items)
+
+=== evaluate_retrieval.py --help ===
+usage: evaluate_retrieval.py [-h] [--golden GOLDEN] [--json JSON]
+                             [--report REPORT] [--answers ANSWERS]
+                             [--candidate-limit CANDIDATE_LIMIT]
+                             [--game-id GAME_ID] [--check-golden]
+                             [--allow-unmatched]
+
+按黄金集评测检索指标、拒答矩阵与答案要点覆盖
+
+options:
+  -h, --help            show this help message and exit
+  --golden GOLDEN       黄金集 JSON 路径
+  --json JSON           存档输出路径
+  --report REPORT       markdown 报告输出路径
+  --answers ANSWERS     系统真实回答存档 JSON（题目 id -> 回答文本）
+  --candidate-limit CANDIDATE_LIMIT
+                        检索候选深度；缺省取配置 RETRIEVAL_CANDIDATE_LIMIT（默认 20），显式传参优先
+  --game-id GAME_ID     覆盖黄金集里的 game_id
+  --check-golden        只做锚点核对，不跑指标
+  --allow-unmatched     放行锚点未命中的题目，并从检索指标分母中剔除
+
+=== final strict re-run after verification/tasks backfill (2026-12-16 18:15) ===
+Change 'retrieval-recall-uplift' is valid
+✓ spec/answer-generation
+✓ spec/answer-sourcing
+✓ spec/document-ingestion
+✓ spec/game-catalog
+✓ spec/game-resolution
+✓ spec/query-refusal
+✓ spec/retrieval-evaluation
+✓ change/retrieval-recall-uplift
+✓ spec/rule-retrieval
+✓ spec/web-console
+Totals: 10 passed, 0 failed (10 items)
+
+=== strict re-run after review doc/evidence fixes (2026-12-17) ===
+PS> openspec validate "retrieval-recall-uplift" --strict
+Change 'retrieval-recall-uplift' is valid
+PS> openspec validate --all --strict
+✓ spec/answer-generation
+✓ spec/answer-sourcing
+✓ spec/document-ingestion
+✓ spec/game-catalog
+✓ spec/game-resolution
+✓ spec/query-refusal
+✓ spec/retrieval-evaluation
+✓ change/retrieval-recall-uplift
+✓ spec/rule-retrieval
+✓ spec/web-console
+Totals: 10 passed, 0 failed (10 items)
