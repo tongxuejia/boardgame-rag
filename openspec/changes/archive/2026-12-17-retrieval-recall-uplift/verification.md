@@ -202,3 +202,12 @@
 - 两份 spec 的全部 `unit`/`api` 场景均映射到自动化测试且状态为 `covered`（最终全量 290 passed；归档前 change+主规格 strict 为 10 项全过，归档后活动校验项为 9 个主规格、9 项全过）；tasks 6.2–6.6 的真实模型评测与 task 7.4 的服务级 SSE 证据均已取得并随归档目录保存。
 - 唯一未执行的条件项 6.7 因等权一次达标而无需触发。
 - 实现、评测、证据与归档动作均已在本地提交/落盘；8.1 推送与 PR、8.3 backlog 回填、8.4 合并推送仍需维护者明确授权。
+
+## 推送 main 交付记录（2026-12-18）
+
+- **8.3 已完成**：backlog 回填提交 `2382648`（`docs(backlog): 回填 retrieval-recall-uplift 混合召回结论（8.3）`），提交前 `openspec validate --all --strict` → 9 passed, 0 failed；更新点为 BL-001、BL-012、BL-019 与「已完成 / 已声明但未实施」两节，详见 [backlog.md](../../../../backlog.md)。
+- **交付方式变更**：维护者于 2026-12-18 明确指示「直接推送到 main 分支」，替代 task 8.1 原定的「推送 change 分支 + 创建 PR」。全部实现与文档提交（`2f8060f`、`ce49287`、`0894878`、`3ba0373`、`2382648`）均先落在 `change/retrieval-recall-uplift`，未直接在 `main` 编写代码。
+- **首次推送（代码 + 归档 + backlog）**：`git fetch origin` 后 `git rev-list --left-right --count origin/main...HEAD` 为 `0 7`（远端无新提交、可快进）；`git checkout main` 后 `git merge --ff-only change/retrieval-recall-uplift` 输出 `Updating 47182fe..2382648 Fast-forward`（70 files changed, 11846 insertions），基线 change `retrieval-evaluation-baseline` 的两个未合并提交 `59d0eba`、`0487d1e` 随快进一并进入 `main`（维护者在明确知悉「直推 main 会包含这两个提交」后授权）；`git push origin main` 实际输出 `47182fe..2382648  main -> main`，exit code 0（PowerShell 把 git 的 stderr 进度包装成红色 NativeCommandError，非失败）。
+- **远端核验**：推送后 `git ls-remote origin refs/heads/main` 返回 `23826487333ad9c5367a81635f21169486dc935e`，与本地 `main`、`change/retrieval-recall-uplift` 指向完全一致；`git status -sb` 为 `## main...origin/main`，无 ahead/behind。
+- **第二次推送（本证据提交）**：本节与 tasks.md 8.1/8.4 勾选作为推送后的文档证据提交，在 change 分支形成后再次 `--ff-only` 合并到 `main` 并推送；该提交自身 hash 不内联自指，最终远端状态以 `git ls-remote origin refs/heads/main` 与 `git log --oneline origin/main` 为准。
+- 至此 task 8 的 8.1–8.4 全部关闭（8.1 的 PR 环节经维护者明确授权以直推 main 替代）；change 分支本地保留、未推送远端，远端无同名分支，无需清理 PR。
