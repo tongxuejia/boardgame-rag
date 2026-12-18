@@ -20,9 +20,10 @@
 
 - 来源：`boardgame-rule-rag` / 7.2 评测
 - 问题：前 5 命中率 100%，但 Top-1 切块命中证据页仅 63.6%。证据页都在返回来源列表里，只是排序不靠前，用户需要多看几条来源。
-- 建议：接入 bge-reranker 对前 5 条重排；或按章节/页码聚合后再排序。重建后必须用 `scripts/evaluate_retrieval.py` 与基线存档对比（当前基线：`Recall@1` 0.3636 / `Recall@3` 0.7273 / `Recall@5` 0.9091 / `MRR@5` 0.5758，可比标识 `07aa0c3d`），不要再用页级 `scripts/evaluate.py` 做判据。
+- 建议：接入 bge-reranker 对前 5 条重排；或按章节/页码聚合后再排序。重建后必须用 `scripts/evaluate_retrieval.py` 与基线存档对比（dense 基线：`Recall@1` 0.3636 / `Recall@3` 0.7273 / `Recall@5` 0.9091 / `MRR@5` 0.5758，可比标识 `07aa0c3d`），不要再用页级 `scripts/evaluate.py` 做判据。
+- 2026-12-18 基线更新（change `retrieval-recall-uplift` 归档回填）：BM25 字面路 + RRF 混合检索上线后，新排名基线为 `eval/results/2026-12-16-carpe-diem-hybrid.json`（可比标识 `9929d7df`）：`Recall@1` 仍为 **0.3636（未改善，Top-1 页码排序问题依旧，reranker/聚合重排需求不变）**，`Recall@3` 0.7273→**1.0000**、`Recall@5` 0.9091→**1.0000**、`MRR@5` 0.5758→**0.6515**；逐题排名对比见归档 `openspec/changes/archive/2026-12-17-retrieval-recall-uplift/evidence/6.5-comparison.log`（q06 10→2、q01 4→2、q02 4→3，11 道可答题无回退）。后续 reranker 立项应以 hybrid 存档为对比基线，旧 dense 存档 `eval/results/2026-12-16-carpe-diem.json`（`07aa0c3d`）保留。**权重扫描数据不存在**：等权 1.0/1.0 一次通过验收闸门，task 6.7 未触发；唯一非等权实验是 6.3 的 `RRF_LEXICAL_WEIGHT=0` dense-only 无偏复跑（可比标识 `9f973e66`，归档 `evidence/dense-only-rerun.json`），仅用于证明混合前后 dense 分数与拒答判定不变，不是调参扫描表。
 - 优先级：高
-- 状态：待处理（评测闸门已就绪，见 `retrieval-evaluation-baseline`）
+- 状态：待处理（评测闸门已就绪，见 `retrieval-evaluation-baseline`；对比基线 2026-12-18 更新为 hybrid `9929d7df`）
 
 ## BL-002 边缘无关问题在检索层未被拒答
 
@@ -115,6 +116,8 @@
 - 优先级：中
 - 状态：已实现（切块质量修复后该问题在默认 `top_k=5`、不归一化下命中）；评测回归入口已建立
 - 数据：`eval/retrieval-experiments.md`、`eval/retrieval-experiment-20261214.json`
+- 2026-12-18 状态演进（change `retrieval-recall-uplift`，2026-12-17 归档于 `openspec/changes/archive/2026-12-17-retrieval-recall-uplift/`）：BM25 字面关键词路 + 双路 RRF 融合已正式实现并**默认开启**（快照 `routes=["dense","lexical"]`、`rrf_dense_weight=rrf_lexical_weight=1.0`，不是默认关闭）。早期「不要引入 RRF 多路融合」结论的实验前提已变化：①33 字脏块已随 `chunk-quality-improvement` 标记过滤（本次评测索引 39 块、低质量标记 1 块）；②检索门限与融合分已解耦——拒答判定仍使用 dense 路 top_k 原始分窗口（阈值 0.39），RRF 融合分只决定排名，不再存在「融合分 0.03 量级导致检索门失效」的问题。
+- 同次黄金集回归（19 题）中，与该手工题同属「每位玩家拿取」答案区域的 q06「起始玩家會拿取多少分的分數牌？」首证据排名 **10→2**，q01 4→2、q02 4→3，11 道可答题无排名回退；`Recall@3` 0.7273→1.0000、`Recall@5` 0.9091→1.0000、`MRR@5` 0.5758→0.6515，拒答四项（1/7/0/11）与要点覆盖 0.8182 不变。数据：`eval/results/2026-12-16-carpe-diem-hybrid.json`（可比标识 `9929d7df`）、归档 `evidence/6.5-comparison.log`。**注意**：BL-012 的原始手工题「如果有4个玩家，每个玩家的起始资源是什么」不在本次黄金集 19 题中，混合路未对该原题单独复测；默认等权一次通过验收，task 6.7 权重扫描未触发，故无该题的多权重扫描结论。本条此前关于查询归一化是「赌主流写法」、需更多规则书验证的历史结论继续保留有效。
 
 ## BL-013 提升切块质量：脏块、碎块、空标题块
 
@@ -178,8 +181,9 @@
 - 来源：`retrieval-evaluation-baseline` / 明确不做项
 - 问题：存档已记录每题 `best_score`，但没有扫描表。当前 `similarity_threshold=0.39` 下 8 道应拒答题漏拒 7 道、误拒 0；可答题最低 0.6103、应拒答题最高 0.5669，是否能用单一阈值分开还没有量化结论。
 - 建议：写一个只读脚本读存档里的逐题 `best_score`，按候选阈值网格输出漏拒率/误拒率曲线，标出「误拒为 0 时的最低阈值」与「漏拒为 0 时的最高阈值」；若两区间不重叠，结论写进 BL-002 走重排或二分类，而不是硬调阈值。
+- 2026-12-18 数据补充（change `retrieval-recall-uplift` 归档回填）：混合检索**未改变拒答口径**——19 题 `best_score`（round 4 dense 原始分）与 `predicted_refuse` 在三份存档间逐题相等：dense 基线 `eval/results/2026-12-16-carpe-diem.json`（`07aa0c3d`）、hybrid 等权 `eval/results/2026-12-16-carpe-diem-hybrid.json`（`9929d7df`）、dense-only 零权重复跑归档 `evidence/dense-only-rerun.json`（`9f973e66`）；逐题对比见 `openspec/changes/archive/2026-12-17-retrieval-recall-uplift/evidence/6.5-comparison.log` 与 `evidence/6.3-dense-only-diff.log`。阈值仍为 0.39，应拒答题最高 0.5669（q15）、可答题最低 0.6103（q07）的线性可分性判断不变。本期 design 明确不做阈值扫描（留给本 BL），**阈值扫描表仍不存在**；task 6.7 是 RRF 权重调参决策闸门，因等权一次通过而未触发，不产生权重/阈值扫描数据。后续只读脚本可直接读上述任一存档的 `details[].best_score`（三份数值一致），新游戏黄金集（BL-018）入库后需按游戏分别扫描。
 - 优先级：中
-- 状态：待处理
+- 状态：待处理（扫描表未产出；评测数据已齐备，混合存档不改变本 BL 的输入）
 
 ---
 
@@ -188,6 +192,7 @@
 - 多游戏隔离：由 change `multi-game-rule-support` 完成。移除固定 `GAME_ID`，新增游戏目录与别名、按名称/别名自动识别、单游戏过滤检索、资料累积与单份删除。
 - 多图按页序合并入库（BL-008）：由 change `multi-image-ordered-ingestion` 完成。多图按「内容页码 → 文件名 → 用户确认」三级判定页序，合并为多页 PDF 入库；归档按游戏隔离，失败任务清理归档，重复上传返回 `duplicate` 且不覆盖已有页序。
 - 失败提示路径泄露（BL-007）：入库失败信息不再包含本机绝对路径，完整异常保留在日志。
+- BM25 字面路 + RRF 混合检索（原「已声明但未实施」方向，原表述「当前仅 dense + 预留融合步骤」已过时删除）：由 change `retrieval-recall-uplift` 完成（2026-12-17 本地归档于 `openspec/changes/archive/2026-12-17-retrieval-recall-uplift/`）。默认 dense/lexical 双路等权 1.0/1.0，RRF 融合分仅决定排名，拒答仍按 dense 原始分窗口 + 阈值 0.39；黄金集 `Recall@3` 0.7273→1.0000、`Recall@5` 0.9091→1.0000、`MRR@5` 0.5758→0.6515，`Recall@1` 0.3636、拒答 1/7/0/11 与要点覆盖 0.8182 不变；存档 `eval/results/2026-12-16-carpe-diem-hybrid.json`（可比标识 `9929d7df`）。
 
 ## 已声明但未实施的方向
 
@@ -195,4 +200,3 @@
 
 - 多轮对话与对话记忆
 - 多版本规则书与版本选择
-- BM25 / 混合检索（当前仅 dense + 预留融合步骤）
